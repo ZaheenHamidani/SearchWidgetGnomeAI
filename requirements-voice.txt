@@ -1,0 +1,2 @@
+# Optional: text chat requires no pip packages.
+faster-whisper>=1.1,<2

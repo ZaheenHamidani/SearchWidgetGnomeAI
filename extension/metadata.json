@@ -1,0 +1,9 @@
+{
+  "uuid": "desktop-app-search@local",
+  "name": "Desktop App Search",
+  "description": "GNOME desktop search and configurable local AI conversations.",
+  "shell-version": [
+    "46"
+  ],
+  "version": 1
+}

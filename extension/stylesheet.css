@@ -1,0 +1,170 @@
+/* Native GNOME Shell styles: a quiet pill at rest, a structured panel in use. */
+.desktop-app-search {
+    background-color: rgba(24, 27, 36, 0.98);
+    border: 1px solid rgba(204, 211, 240, 0.18);
+    border-radius: 28px;
+    padding: 6px;
+    color: #f2f3fa;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.30);
+}
+.desktop-app-search:focus-within {
+    border-color: rgba(177, 162, 255, 0.72);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.36);
+}
+.desktop-app-search.is-expanded { border-radius: 22px; }
+.desktop-search-input-row { spacing: 4px; }
+.desktop-app-search-entry {
+    background-color: transparent;
+    border: none;
+    border-radius: 22px;
+    padding: 10px 10px;
+    color: #f2f3fa;
+    font-size: 14px;
+    selection-background-color: #7060ba;
+    selected-color: #ffffff;
+    box-shadow: none;
+}
+.desktop-app-search-entry:focus { background-color: transparent; box-shadow: none; }
+.desktop-app-search-entry StIcon { color: #b7adc9; icon-size: 18px; }
+.desktop-app-search-entry .hint-text { color: #a9adbf; }
+.desktop-search-clear, .desktop-search-mic, .desktop-search-new {
+    min-width: 18px;
+    min-height: 18px;
+    padding: 9px;
+    border-radius: 18px;
+    color: #c4c5d5;
+}
+.desktop-search-clear:hover, .desktop-search-mic:hover, .desktop-search-new:hover {
+    background-color: rgba(218, 211, 255, 0.10);
+    color: #ffffff;
+}
+.desktop-search-clear:focus, .desktop-search-mic:focus, .desktop-search-new:focus {
+    background-color: rgba(179, 163, 250, 0.20);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px #b4a2f9;
+}
+.desktop-search-ask {
+    background-color: #bbacf3;
+    color: #231b3c;
+    border-radius: 19px;
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.desktop-search-ask:hover { background-color: #cebefd; }
+.desktop-search-ask:focus { box-shadow: inset 0 0 0 2px #ede6ff; }
+.desktop-search-ask:active { background-color: #a58fdc; }
+.desktop-search-ask:insensitive { background-color: #393448; color: #aca4c4; }
+.desktop-search-mic:insensitive, .desktop-search-new:insensitive { color: #777489; }
+.desktop-search-results-header {
+    spacing: 10px;
+    padding: 13px 12px 5px;
+    margin-top: 5px;
+    border-top: 1px solid rgba(225, 221, 255, 0.09);
+}
+.desktop-search-eyebrow { color: #bab0dc; font-size: 10px; font-weight: bold; }
+.desktop-search-count { color: #a6a9bb; font-size: 10px; }
+.desktop-app-search-results { text-align: left; spacing: 6px; padding: 0 2px 3px; }
+.desktop-search-section { spacing: 3px; }
+.desktop-search-heading {
+    text-align: left;
+    padding: 10px 10px 5px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #b3b6c8;
+    border-radius: 8px;
+}
+.desktop-search-heading:hover, .desktop-search-heading:focus { color: #e2d8ff; background-color: rgba(187,172,243,0.08); }
+.desktop-app-search-result {
+    text-align: left;
+    padding: 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #f2f3fa;
+}
+.desktop-app-search-result:hover { background-color: rgba(224, 218, 255, 0.07); }
+.desktop-app-search-result:selected, .desktop-app-search-result:focus {
+    background-color: rgba(179, 157, 248, 0.15);
+    border-color: rgba(190, 171, 252, 0.28);
+}
+.desktop-search-result-row { spacing: 12px; }
+.desktop-search-result-labels { spacing: 3px; }
+.desktop-search-result-title { font-size: 13px; font-weight: bold; }
+.desktop-search-description { font-size: 11px; color: #b1b5c8; }
+.desktop-search-result-arrow { color: transparent; padding: 0 5px; font-size: 14px; }
+.desktop-app-search-result:selected .desktop-search-result-arrow,
+.desktop-app-search-result:focus .desktop-search-result-arrow { color: #cabaf9; }
+.desktop-search-empty { padding: 20px 12px; spacing: 9px; color: #b1b5c8; font-size: 12px; }
+.desktop-search-empty-title { color: #e9e7f2; font-size: 13px; }
+.desktop-search-empty-action { color: #d1c2ff; padding: 10px 12px; border-radius: 10px; margin-top: 5px; background-color: rgba(187,172,243,0.09); }
+.desktop-search-empty-action:hover, .desktop-search-empty-action:focus { background-color: rgba(187,172,243,0.20); }
+.desktop-search-hints {
+    spacing: 12px;
+    padding: 11px 12px 5px;
+    margin-top: 5px;
+    border-top: 1px solid rgba(225, 221, 255, 0.08);
+    color: #a9acc0;
+    font-size: 10px;
+}
+.desktop-search-ai-status { padding: 10px 12px; color: #bcb2df; font-size: 11px; }
+.desktop-search-mic.lai-recording { color: #ffb1b9; background-color: rgba(223,89,107,0.20); }
+.lai-answer-box { border-top: 1px solid rgba(225,221,255,0.10); padding: 14px 12px 7px; spacing: 12px; }
+.lai-answer-header { spacing: 8px; }
+.lai-prompt { color: #acafc2; font-size: 12px; }
+.lai-answer { color: #e0deec; font-size: 13px; }
+.lai-footer { spacing: 8px; padding-top: 8px; border-top: 1px solid rgba(225,221,255,0.08); }
+.lai-text-button { font-size: 11px; color: #cabbf7; padding: 8px 10px; border-radius: 9px; }
+.lai-text-button:hover, .lai-text-button:focus { color: #ede6ff; background-color: rgba(187,172,243,0.12); }
+.lai-markdown { spacing: 12px; padding-right: 8px; }
+.lai-math { color: #f1ecff; font-size: 16px; padding: 10px 8px; }
+.lai-heading { color: #f1ecff; font-size: 16px; padding-top: 4px; }
+.lai-list { spacing: 9px; }
+.lai-list-marker { color: #c3b1f2; font-size: 13px; }
+.lai-quote { color: #bcb6cc; font-size: 13px; border-left: 2px solid #a58cd4; padding-left: 12px; }
+.lai-code-box { background-color: rgba(0,0,0,0.24); border: 1px solid rgba(224,212,255,0.09); border-radius: 10px; padding: 12px; spacing: 7px; }
+.lai-code-language { color: #c3b1f2; font-size: 10px; }
+.lai-code { color: #e4dfef; font-size: 12px; }
+.lai-rule { height: 1px; background-color: rgba(255,255,255,0.12); }
+.lai-table { border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
+.lai-table-heading { font-size: 12px; color: #dbccfa; padding: 8px; background-color: rgba(187,172,243,0.08); }
+.lai-table-cell { font-size: 12px; color: #e0deec; padding: 8px; }
+.lai-link { padding: 6px; border-radius: 6px; }
+.lai-link-label { color: #cabbf7; font-size: 12px; }
+.lai-link:hover, .lai-link:focus { background-color: rgba(187,172,243,0.12); }
+.desktop-app-search StScrollBar { padding: 4px 0; }
+.desktop-app-search StScrollBar StButton#vhandle { background-color: #575264; border-radius: 4px; }
+.desktop-app-search StScrollBar StButton#vhandle:hover { background-color: #9182ad; }
+
+/* Keep the reply composer outside the scrollable session transcript. */
+.lai-conversation { spacing: 20px; padding-right: 8px; }
+.lai-turn { spacing: 10px; }
+.lai-user-message {
+    spacing: 6px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background-color: rgba(187, 172, 243, 0.09);
+}
+.lai-speaker { color: #b9acd9; font-size: 10px; font-weight: bold; }
+.lai-prompt { color: #e4dfef; font-size: 12px; }
+.lai-reply-row {
+    spacing: 8px;
+    padding: 5px;
+    border: 1px solid rgba(190, 171, 252, 0.26);
+    border-radius: 16px;
+    background-color: rgba(0, 0, 0, 0.14);
+}
+.lai-reply-entry {
+    padding: 10px 9px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: #f2f3fa;
+    font-size: 13px;
+    selection-background-color: #7060ba;
+    selected-color: #ffffff;
+    box-shadow: none;
+}
+.lai-reply-entry:focus { border-color: #a994df; background-color: rgba(187, 172, 243, 0.05); box-shadow: none; }
+.lai-reply-entry .hint-text { color: #a9adbf; }
+.lai-reply-send { border-radius: 11px; padding: 10px 14px; }
+.lai-text-button:insensitive { color: #777489; background-color: transparent; }
