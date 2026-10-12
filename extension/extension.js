@@ -1,7 +1,6 @@
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Shell from 'gi://Shell';
-import Meta from 'gi://Meta';
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
@@ -11,7 +10,10 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 import * as ParentalControls from 'resource:///org/gnome/shell/misc/parentalControlsManager.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as GrabHelper from 'resource:///org/gnome/shell/ui/grabHelper.js';
 import {parseMarkdown, inlineMarkup, escapeMarkup, mathMarkup} from './markdown.js';
+import {imageRequest} from './image-request.js';
 
 export default class DesktopAppSearch extends Extension {
     enable() {
@@ -100,6 +102,21 @@ export default class DesktopAppSearch extends Extension {
             if (this._followTail) this._scrollConversationToEnd();
         });
         this._answerBox.add_child(this._answerScroll);
+        this._imageProgressBox = new St.BoxLayout({vertical: true, style_class: 'lai-image-progress', x_expand: true});
+        this._imageProgressLabel = this._markdownLabel('Preparing image…', 'lai-image-progress-label');
+        this._imageProgressTrack = new St.DrawingArea({style_class: 'lai-image-progress-track', x_expand: true});
+        this._imageProgressTrack.connect('repaint', area => {
+            const [width, height] = area.get_surface_size();
+            const cr = area.get_context();
+            cr.setSourceRGBA(.733, .655, .945, 1);
+            cr.rectangle(0, 0, width * (this._imageProgressFraction ?? 0), height);
+            cr.fill();
+            cr.$dispose();
+        });
+        this._imageProgressBox.add_child(this._imageProgressLabel);
+        this._imageProgressBox.add_child(this._imageProgressTrack);
+        this._answerBox.add_child(this._imageProgressBox);
+        this._imageProgressBox.hide();
         const footer = new St.BoxLayout({style_class: 'lai-footer'});
         this._copyButton = new St.Button({label: 'Copy latest reply', style_class: 'lai-text-button', can_focus: true});
         this._copyButton.connect('clicked', () => {
@@ -154,20 +171,38 @@ export default class DesktopAppSearch extends Extension {
         // Capture Ctrl+Enter before Clutter.Text emits activate for the first result.
         this._box.connect('captured-event', (_actor, event) => this._onKeyPress(event));
         this._signals.push([global.stage, global.stage.connect('notify::key-focus', () => this._syncUI())]);
-        Main.layoutManager.addChrome(this._box, {affectsStruts: false, trackFullscreen: true});
+        this._popupOpen = false;
+        this._box.hide();
+        Main.layoutManager.addChrome(this._box, {affectsStruts: false});
+        this._grabHelper = new GrabHelper.GrabHelper(this._box,
+            {actionMode: Shell.ActionMode.POPUP});
+        this._indicator = new PanelMenu.Button(0.5, 'Desktop App Search', true);
+        this._indicator.add_child(new St.Icon({icon_name: 'edit-find-symbolic',
+            style_class: 'system-status-icon'}));
+        this._indicator.connect('button-release-event', (_actor, event) => {
+            if (event.get_button() !== 1) return Clutter.EVENT_PROPAGATE;
+            this._togglePopup();
+            return Clutter.EVENT_STOP;
+        });
+        this._indicator.connect('touch-event', (_actor, event) => {
+            if (event.type() !== Clutter.EventType.TOUCH_END) return Clutter.EVENT_PROPAGATE;
+            this._togglePopup();
+            return Clutter.EVENT_STOP;
+        });
+        this._indicator.connect('key-press-event', (_actor, event) => {
+            if (![Clutter.KEY_Return, Clutter.KEY_KP_Enter, Clutter.KEY_space].includes(event.get_key_symbol()))
+                return Clutter.EVENT_PROPAGATE;
+            this._togglePopup();
+            return Clutter.EVENT_STOP;
+        });
+        Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
         for (const [obj, signal, fn] of [
             [Main.layoutManager, 'monitors-changed', () => this._position()],
             [St.ThemeContext.get_for_stage(global.stage), 'notify::scale-factor', () => this._position()],
-            [Main.overview, 'showing', () => this._visibility()],
-            [Main.overview, 'hidden', () => this._visibility()],
+            [Main.overview, 'showing', () => this._closePopup()],
             [Main.sessionMode, 'updated', () => this._visibility()],
-            [global.workspace_manager, 'active-workspace-changed', () => this._visibility()],
-            [global.display, 'restacked', () => this._visibility()],
+            [global.workspace_manager, 'active-workspace-changed', () => this._closePopup()],
         ]) this._signals.push([obj, obj.connect(signal, fn)]);
-        this._timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 350, () => {
-            this._visibility();
-            return GLib.SOURCE_CONTINUE;
-        });
         this._syncUI();
     }
 
@@ -263,14 +298,7 @@ export default class DesktopAppSearch extends Extension {
         const key = event.get_key_symbol();
         const ctrl = event.get_state() & Clutter.ModifierType.CONTROL_MASK;
         if (key === Clutter.KEY_Escape) {
-            if (this._recorder) this._record();
-            if (!this._busy && !this._recorder) {
-                this._entry.set_text('');
-                this._answerBox.hide();
-                this._status.hide();
-            }
-            global.stage.set_key_focus(null);
-            this._syncUI();
+            this._closePopup();
             return Clutter.EVENT_STOP;
         }
         if (ctrl && (key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter)) {
@@ -393,7 +421,7 @@ export default class DesktopAppSearch extends Extension {
             if (provider.canLaunchSearch) heading.connect('clicked', () => {
                 provider.launchSearch(terms);
                 this._entry.set_text('');
-                global.stage.set_key_focus(null);
+                this._closePopup();
             });
             section.add_child(heading);
             for (const meta of metas) {
@@ -464,22 +492,42 @@ export default class DesktopAppSearch extends Extension {
             SystemActions.getDefault().activateAction(meta.id);
         }
         this._entry.set_text('');
-        global.stage.set_key_focus(null);
+        this._closePopup();
+    }
+
+    _togglePopup() {
+        if (this._popupOpen) this._closePopup();
+        else this._openPopup();
+    }
+
+    _openPopup() {
+        if (!this._alive || this._popupOpen || Main.sessionMode.isLocked || Main.overview.visible) return;
+        this._popupOpen = true;
+        this._box.show();
+        Main.uiGroup.set_child_above_sibling(this._box, null);
+        this._position();
+        const entry = this._answerBox.visible ? this._replyEntry : this._entry;
+        const grabbed = this._grabHelper.grab({actor: this._box, focus: entry.clutter_text,
+            onUngrab: () => this._hidePopup()});
+        if (!grabbed) this._hidePopup();
+        else this._indicator.add_style_pseudo_class('active');
+    }
+
+    _hidePopup() {
+        this._popupOpen = false;
+        this._box.hide();
+        this._indicator?.remove_style_pseudo_class('active');
+        // Finish recording when dismissed; transcription can complete in the background.
+        if (this._alive && this._recorder) this._recorder.send_signal(2);
+    }
+
+    _closePopup() {
+        if (!this._popupOpen) return;
+        this._grabHelper.ungrab({actor: this._box});
     }
 
     _visibility() {
-        const p = this._box;
-        const covered = global.workspace_manager.get_active_workspace().list_windows().some(win => {
-            if (win.minimized || !win.showing_on_its_workspace() ||
-                win.get_window_type() === Meta.WindowType.DESKTOP ||
-                win.get_window_type() === Meta.WindowType.DOCK ||
-                win.customJS_ding?._keepAtBottom ||
-                win.get_gtk_application_id?.() === 'com.rastersoft.ding') return false;
-            const r = win.get_frame_rect();
-            return r.x < p.x + p.width && r.x + r.width > p.x &&
-                r.y < p.y + p.height && r.y + r.height > p.y;
-        });
-        p.visible = !Main.overview.visible && !Main.sessionMode.isLocked && !covered;
+        if (Main.overview.visible || Main.sessionMode.isLocked) this._closePopup();
     }
 
     _markdownLabel(markup, style = 'lai-answer') {
@@ -631,6 +679,7 @@ export default class DesktopAppSearch extends Extension {
         this._activeTurn = null;
         this._followTail = true;
         this._answerBox.hide();
+        this._imageProgressBox.hide();
         this._answerContent.destroy_all_children();
         this._replyEntry.set_text('');
         this._responseText = '';
@@ -715,10 +764,55 @@ export default class DesktopAppSearch extends Extension {
         });
     }
 
+    _sizeImageProgress() {
+        this._imageProgressTrack.queue_repaint();
+    }
+
+    _setImageProgress(event) {
+        const fraction = Number.isFinite(event.fraction) ? Math.max(0, Math.min(1, event.fraction)) : 0;
+        this._imageProgressFraction = Math.max(this._imageProgressFraction ?? 0, fraction);
+        const text = event.text || 'Generating image…';
+        this._imageProgressLabel.clutter_text.set_text(text);
+        this._imageProgressTrack.accessible_name = `${text} · ${Math.round(this._imageProgressFraction * 100)} percent`;
+        this._imageProgressBox.show();
+        this._sizeImageProgress();
+        this._syncUI();
+    }
+
+    _renderImage(image) {
+        if (typeof image.path !== 'string' || !GLib.path_is_absolute(image.path) ||
+            !GLib.file_test(image.path, GLib.FileTest.IS_REGULAR) ||
+            !Number.isInteger(image.width) || !Number.isInteger(image.height) ||
+            image.width <= 0 || image.height <= 0 || image.width > 16384 || image.height > 16384)
+            throw new Error('The image output is missing or invalid.');
+        const file = Gio.File.new_for_path(image.path);
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const ratio = Math.min(320 * scale / image.width, 250 * scale / image.height);
+        const texture = St.TextureCache.get_default().load_file_async(file,
+            Math.round(image.width * ratio / scale), Math.round(image.height * ratio / scale), scale, 1);
+        texture.set_size(Math.round(image.width * ratio), Math.round(image.height * ratio));
+        const preview = new St.Bin({child: texture, x_align: Clutter.ActorAlign.CENTER,
+            style_class: 'lai-image-preview', accessible_name: 'Generated image preview'});
+        this._activeTurn.content.add_child(preview);
+        const open = new St.Button({label: 'Open image', can_focus: true,
+            style_class: 'lai-text-button', x_align: Clutter.ActorAlign.START});
+        open.connect('clicked', () => {
+            this._closePopup();
+            try { Gio.AppInfo.launch_default_for_uri(file.get_uri(), null); }
+            catch (_error) { this._showStatus('Could not open the image'); }
+        });
+        this._activeTurn.content.add_child(open);
+        this._activeTurn.content.add_child(this._markdownLabel(escapeMarkup(image.path), 'lai-image-path'));
+        this._activeTurn.image = image;
+    }
+
     _send(entry = this._entry) {
         const message = entry.get_text().trim();
         if (!message || this._busy || this._recorder) return;
+        const prompt = imageRequest(message);
         const history = [...this._history];
+        this._imageProgressFraction = 0;
+        this._imageProgressBox.hide();
         this._aiEpoch = {};
         this._streamLabel = null;
         this._responseText = '';
@@ -730,14 +824,24 @@ export default class DesktopAppSearch extends Extension {
         entry.set_text('');
         this._suppressSearch = false;
         this._answerBox.show();
-        this._setBusy(true, 'Thinking…');
+        this._setBusy(true, prompt ? 'Preparing image…' : 'Thinking…');
+        if (prompt) {
+            this._activeTurn.content.destroy_all_children();
+            this._activeTurn.content.add_child(this._markdownLabel('Z-Image-Turbo · Local image generation'));
+            this._setImageProgress({fraction: 0, text: 'Preparing local image generation…'});
+        }
         this._search();
         let completed = false;
         let failure = null;
         let finalText = '';
         let historyUsed = [];
-        this._runStream(['python3', this._backend, 'chat', '--stream'], JSON.stringify({message, history}), event => {
-            if (event.type === 'status') this._showStatus(event.text);
+        let generatedImage = null;
+        const args = prompt ? ['python3', GLib.build_filenamev([this.path, 'backend', 'image_bridge.py'])] :
+            ['python3', this._backend, 'chat', '--stream'];
+        this._runStream(args, JSON.stringify(prompt ? {prompt} : {message, history}), event => {
+            if (prompt && event.type === 'progress') this._setImageProgress(event);
+            else if (prompt && event.type === 'image') generatedImage = event;
+            else if (event.type === 'status') this._showStatus(event.text);
             else if (event.type === 'reset') {
                 this._responseText = '';
                 this._streamLabel = null;
@@ -757,12 +861,24 @@ export default class DesktopAppSearch extends Extension {
             this._streamRenderTimer = null;
             this._streamLabel = null;
             failure = failure || error || (!completed ? 'The response was interrupted. Please try again.' : null);
+            if (prompt && !failure && !generatedImage) failure = 'No image was returned. Please try again.';
             // Preserve partial text if the backend or a tool fails mid-answer.
             const text = failure ? [this._responseText, `Error: ${failure}`].filter(Boolean).join('\n\n') : finalText;
             this._renderResponse(text || 'No response was received.');
-            if (!failure) {
+            if (prompt && !failure) {
+                try { this._renderImage(generatedImage); }
+                catch (error) {
+                    failure = error.message;
+                    this._renderResponse(`Error: ${failure}`);
+                }
+            }
+            if (prompt) {
+                this._setImageProgress({fraction: failure ? this._imageProgressFraction : 1,
+                    text: failure ? 'Image generation failed · Please try again' : 'Image complete · Saved locally'});
+            }
+            if (!failure && !prompt) {
                 this._history = [...historyUsed, {user: message, assistant: finalText}];
-            } else if (!this._replyEntry.get_text().trim()) {
+            } else if (failure && !this._replyEntry.get_text().trim()) {
                 this._replyEntry.set_text(message);
             }
             this._setBusy(false, failure ? 'Could not complete the response · Please try again' : null);
@@ -845,8 +961,10 @@ export default class DesktopAppSearch extends Extension {
         this._cancellable = null;
         if (this._searchTimer) GLib.source_remove(this._searchTimer);
         this._searchTimer = null;
-        if (this._timer) GLib.source_remove(this._timer);
-        this._timer = null;
+        this._closePopup();
+        this._grabHelper = null;
+        this._indicator?.destroy();
+        this._indicator = null;
         for (const [obj, id] of this._signals ?? []) obj.disconnect(id);
         this._signals = [];
         if (this._box) {

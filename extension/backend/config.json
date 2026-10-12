@@ -30,5 +30,12 @@
     "top_offset": 50,
     "results_height": 380,
     "conversation_height": 360
+  },
+  "image": {
+    "enabled": false,
+    "command": [],
+    "steps": 8,
+    "output_directory": "~/Pictures/Local AI",
+    "timeout_seconds": 900
   }
 }

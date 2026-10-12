@@ -1,28 +1,53 @@
 # Desktop App Search
 
-A compact GNOME desktop search bar with conversations powered by your own local AI server.
+Native GNOME desktop search and local AI conversations, now with an optional expanding desktop island.
 
-Search apps and enabled GNOME search providers, then ask your model a question without opening another application. Follow-ups use a dedicated reply field below a scrollable conversation, so earlier messages stay available while you read and write.
+Keep application search, your local assistant, the clock, calendar, battery, and system controls within reach. **Island Panel** brings them into a centered black bezel at the top of the desktop; opening a control expands that same surface around its contents. Desktop App Search also works on its own.
 
-![Conversation and reply composer](docs/images/conversation.png)
+![Desktop island with application search](docs/images/island-search.png)
+
+[Install](#install-from-source) · [Enable the island](#optional-desktop-island-gnome-50) · [Screenshot gallery](docs/SCREENSHOTS.md) · [Use cases](docs/USE_CASES.md)
+
+## Two ways to use it
+
+| | Standalone search | Search + Island Panel |
+| --- | --- | --- |
+| Desktop | GNOME Shell 46 or 50 | GNOME Shell 50 |
+| Entry point | Search icon on the right of the top bar | Search icon in the centered island |
+| Search and local AI | Applications, enabled search providers, conversations | Same features in the expanding surface |
+| Clock and calendar | Existing GNOME layout | Time pill and native calendar with selected-day events |
+| System controls | Existing GNOME layout | Battery gauge, native quick settings, media, and notifications |
+| Installation | Search extension | Two separately installable extensions |
+
+## Screenshots
+
+| Calendar and daily events | System controls and notifications |
+| --- | --- |
+| ![Native calendar in the expanded island](docs/images/island-calendar.png) | ![Native quick settings in the expanded island](docs/images/island-controls.png) |
+
+![Local AI conversation with a separate reply composer in the island](docs/images/island-conversation.png)
+
+These are actual GNOME Shell 50 captures from an isolated session running this repository with the stock theme. Conversation text is a deterministic test response, external file-search providers are disabled, and network subtitles use sample labels. Hardware-dependent controls vary by machine. See the [gallery](docs/SCREENSHOTS.md) for the compact island and charging states.
 
 ## Features
 
 - Native GNOME Shell interface; no browser or Electron runtime.
+- Optional GNOME 50 island with animated expansion, hover opening, native calendar and controls, and a charging indicator.
 - Desktop search with Up/Down selection, Enter to open, and grouped results.
 - Local AI streaming, Markdown, code blocks, links, tables, and mathematical notation.
 - Session conversation history, separate reply composer, draft preservation, and resume after dismissal.
 - Configurable endpoint, model, system prompt, generation settings, and context limits.
+- Optional local image generation with reported step progress, sampling-time estimates, saved PNGs, and inline previews.
 - Optional offline speech transcription with faster-whisper.
 - Adjustable width, vertical position, and maximum panel heights.
 
-**Compatibility:** tested on GNOME Shell 46, including an isolated Wayland session. Other GNOME versions are not declared supported yet. This is a GNOME extension, not a widget for KDE, Cinnamon, Windows, or macOS. Search results depend on the providers installed and enabled on your system; a calculator or file search provider is not bundled.
+**Compatibility:** standalone search has been tested on GNOME Shell 46 and 50 in isolated Wayland sessions. Island Panel supports **GNOME Shell 50 only**. This is a GNOME extension; search results depend on installed and enabled providers, and a calculator or file search provider is not bundled. See [validation details](docs/VALIDATION.md).
 
 ## Requirements
 
 | Component | Requirement |
 | --- | --- |
-| Desktop | GNOME Shell 46; Ubuntu 24.04 is a suitable starting point |
+| Desktop | GNOME Shell 46 or 50 for search; GNOME 50 for Island Panel |
 | Chat bridge | Python 3.10+; standard library only, no pip packages required |
 | Local inference | A running server exposing `/v1/chat/completions`; bring your own model |
 | Model discovery | `/v1/models`, required only if `ai.model` is empty or you use the `models` command |
@@ -77,7 +102,45 @@ gnome-extensions info desktop-app-search@local
 
 You can also enable **Desktop App Search** in the GNOME Extensions application. GNOME caches extension JavaScript, so source updates require another login; toggling the extension alone does not reliably load new code. See the [GNOME development guide](https://gjs.guide/extensions/development/creating.html#enabling-the-extension).
 
-The widget is visible on an uncovered desktop. It hides when a window overlaps it, during Overview, on the lock screen, or in fullscreen. If it seems absent, minimize overlapping windows first. Avoid enabling two copies of the search widget simultaneously.
+In standalone mode, click the search icon on the right of the GNOME top bar to open the centered widget above your applications. Click outside, click the icon again, or press Escape to dismiss it. Reopening restores the same view, conversation, reading position, and draft. It also closes when entering Overview, locking the screen, or switching workspaces. Avoid enabling two copies simultaneously.
+
+## Optional desktop island (GNOME 50)
+
+Install Desktop App Search first using the steps above, then install its optional companion **without sudo**:
+
+```bash
+python3 scripts/install.py --island --dry-run
+python3 scripts/install.py --island
+```
+
+Log out and back in, then enable both:
+
+```bash
+gnome-extensions enable desktop-app-search@local
+gnome-extensions enable island-panel@zaheen.local
+```
+
+The island reuses this repository's search extension (`desktop-app-search@local`). Disable a separately installed personal copy of Desktop App Search before enabling the public one. The companion retains its existing UUID (`island-panel@zaheen.local`), so installing it replaces an earlier personal Island Panel installation and backs it up. It does not import personal search settings, model paths, themes, or tool gateways.
+
+Hover over search, the clock, or the battery for 150 ms to open it; moving away closes a hover-opened popup after a 350 ms grace period. Typing in search keeps it open until explicitly dismissed. Clicking search or opening it from its focused button with Enter/Space also keeps it open independently of the pointer. Opening the calendar or controls closes search. Results resize inside the surface without hiding the input.
+
+The clock shows 12-hour time with AM/PM. Its calendar retains GNOME's selected-day events from accounts you already connected. Media and notifications move to system controls. The battery shows charge level, turns amber at 21–40% and red at 20% or below, and displays a lightning bolt while actively charging. Details include UPower's time estimate when available. Missing batteries show a dash. Native screen-sharing and microphone privacy indicators stay available at the right edge.
+
+The panel becomes transparent and reserves 40 logical pixels above maximized windows. No extra daemon or theme installation is needed. The island changes the top-panel layout, hides its left area and ordinary status indicators, and restores the original widgets and positions when disabled. Other panel-layout extensions may conflict. Without Desktop App Search, its search button opens GNOME Activities.
+
+To return to standalone search:
+
+```bash
+gnome-extensions disable island-panel@zaheen.local
+```
+
+To remove the companion's files after disabling it:
+
+```bash
+python3 scripts/uninstall.py --island
+```
+
+See [docs/ISLAND.md](docs/ISLAND.md) for architecture, installation paths, backups, and limitations, and [docs/USE_CASES.md](docs/USE_CASES.md) for everyday workflows.
 
 ## Connect your local model
 
@@ -165,6 +228,38 @@ An optional token must be present in the **GNOME session's environment**, not on
 
 AI settings reload with each request. Widget and voice UI settings load when the extension is enabled; log out/back in to apply them reliably. The configuration validator reports invalid or unknown settings rather than silently using a mistyped parameter.
 
+## Optional local image generation
+
+![Image generation progress](docs/images/image-progress.png)
+
+Image generation is disabled by default and does not require a text-model request. Send **Generate a realistic image of a lighthouse**, **Genera una imagen de un faro**, or **/image a lighthouse**. Questions such as “How do I generate an image?” remain text chat.
+
+Install an image inference engine and compatible model separately. Configure a local runner that accepts `--prompt`, `--steps`, and `--output`, writes a PNG to the requested path, and exits successfully after any required service restoration. The widget passes arguments directly as an array, without a shell. For Z-Image-Turbo, use the stable-diffusion.cpp engine and diffusion, Qwen text encoder, and VAE files compatible with your build. Model weights are not included.
+
+Add this section to your user configuration, replacing the runner path:
+
+```json
+{
+  "image": {
+    "enabled": true,
+    "command": ["python3", "/absolute/path/to/generate-z-image.py"],
+    "steps": 8,
+    "output_directory": "~/Pictures/Local AI",
+    "timeout_seconds": 900
+  }
+}
+```
+
+`image.command` may include fixed runner options, such as `--seed` and `42`, if supported by your script. Resolution, sampler, model files, GPU selection, and memory/offload settings belong to that runner. Use your tested configuration. The original personal setup uses Z-Image-Turbo at 1024×1024, 8 steps, Euler/CFG 1, Radeon Vulkan, CPU text encoding and weight storage, tiled VAE, and a runner that pauses/restores Local AI to free GPU memory. A runner without that pause/restore behavior should be configured for the memory available alongside your other models.
+
+The bridge reads stable-diffusion.cpp's real `step/total - s/it` or `it/s` progress, including carriage-return updates. Tensor-loading counters are excluded. The bar reserves room for decoding and restoration, reaching 100% only when the runner exits successfully and its PNG is verified. The remaining-time label estimates **sampling only**; preparation, decoding, and restoration take additional time. Runners without compatible progress output show preparation until they finish.
+
+The progress bar stays above the reply composer while you read earlier messages. Closing the popup lets generation continue without reopening it or stealing focus. Jobs run independently of the frontend, so disabling the extension lets the runner finish its restoration; the saved PNG remains available, while the in-memory conversation resets. Only one image job runs at a time. A timeout sends SIGTERM to the runner and allows its cleanup to finish; the runner must handle that signal and restore any services it paused.
+
+Outputs appear inline with **Open image** and their saved path. Failed generation preserves the submitted prompt for retry and keeps earlier messages. Generated image turns stay in the UI but are excluded from text-model history; this integration does not provide image editing or image understanding.
+
+Image prompts and logs are retained under `$XDG_CACHE_HOME/desktop-app-search/image-jobs/` (normally `~/.cache/desktop-app-search/image-jobs/`) for diagnostics. Delete completed job directories when no longer needed. Saved images stay in the configured output directory.
+
 ## Optional voice input
 
 On Ubuntu:
@@ -198,10 +293,13 @@ Click the microphone to start, click it again to finish, review the transcript, 
 | Select/open result | Up/Down, then Enter |
 | Send initial AI query | Local AI button or Ctrl+Enter |
 | Continue conversation | Reply field below messages, then Enter / Ctrl+Enter / Send |
-| Dismiss | Escape |
+| Open / close | Search icon in the GNOME top bar |
+| Dismiss | Click outside or Escape |
 | Reopen the session | Resume conversation icon beside Local AI |
 | Start fresh | New conversation |
 | Copy answer | Copy latest reply |
+
+AI generation continues while the popup is hidden without reopening it. Dismissing while recording finishes the recording and lets transcription complete.
 
 The reply field stays outside the transcript's scrolling area. Streaming preserves your reading position when you scroll up. Drafts typed during generation are preserved. History is in memory only and ends when the extension is disabled, the desktop session ends, or you choose New conversation.
 
@@ -209,7 +307,7 @@ The reply field stays outside the transcript's scrolling area. Streaming preserv
 
 Prompts and selected previous turns are sent to the configured endpoint. The default endpoint is loopback; there is no telemetry or built-in cloud service. A local endpoint can still be backed by a remotely hosted model, depending on your server configuration.
 
-This distributable backend provides **text chat and optional transcription**. It does not expose shell execution, browser automation, filesystem tools, or the custom tool gateway from the original personal setup. GNOME search and app launching are separate desktop features. Follow your model's own licensing terms; model weights and third-party dependencies are not covered by this project's license.
+This distributable backend provides **text chat, optional transcription, and an optional configured local image runner**. It does not expose shell execution, browser automation, model-selected filesystem tools, or the custom tool gateway from the original personal setup. GNOME search and app launching are separate desktop features. Follow your model's own licensing terms; model weights and third-party dependencies are not covered by this project's license.
 
 ## Updates, packaging, and uninstall
 
@@ -221,7 +319,7 @@ Build a distributable extension archive:
 python3 scripts/package.py
 ```
 
-The ZIP in `dist/` contains only runtime extension files. Alternatively install that ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it. A ZIP installation uses bundled defaults if no user config exists; copy `config/config.example.json` to the user config path to customize them.
+The two ZIPs in `dist/` contain runtime files and the license: `desktop-app-search@local.shell-extension.zip` for search and `island-panel@zaheen.local.shell-extension.zip` for the optional GNOME 50 companion. Install search first if you want it inside the island. Alternatively install that ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it. A ZIP installation uses bundled defaults if no user config exists; copy `config/config.example.json` to the user config path to customize them.
 
 To uninstall:
 
@@ -240,6 +338,9 @@ The uninstall script removes only this extension. Config, cached models, voice e
 - **No answer text:** increase the token limit or adjust the model's reasoning mode according to the server documentation.
 - **No microphone:** enable voice, install its dependencies, and restart the session. Check your default audio input in GNOME Settings.
 - **Old UI after an update:** log out/back in; GNOME caches JavaScript modules.
+- **Island opens Activities instead of search:** enable `desktop-app-search@local`; the personal extension UUID is not used by this public companion.
+- **Missing island controls:** hardware and GNOME services determine available toggles; check the native GNOME controls first.
+- **Conflicting top-panel layout:** disable other extensions that relocate the clock or quick settings.
 - **Unsupported GNOME version:** do not just edit `shell-version` and assume it works. GNOME Shell APIs require testing and sometimes porting.
 - **Extension error:** use `gnome-extensions info desktop-app-search@local` and inspect `journalctl --user -b`. Review logs for personal data before sharing them.
 
@@ -249,12 +350,18 @@ The uninstall script removes only this extension. Config, cached models, voice e
 python3 -m unittest discover -s tests -v
 node --input-type=module --check < extension/extension.js
 node --input-type=module --check < extension/markdown.js
+node --input-type=module --check < extension/image-request.js
+node tests/test_image_routing.mjs
+node --input-type=module --check < island-panel/extension.js
+node --input-type=module --check < tests/island-smoke.js
 python3 tests/run-gnome-smoke.py
+# GNOME 50 only:
+python3 tests/run-island-smoke.py
 ```
 
-The Python suite uses a temporary loopback server and temporary install directories; it does not need model weights. The last command requires GNOME 46 and runs a separate headless session, never replacing your live desktop. It exercises native keyboard input and multi-turn UI behavior with simulated AI events. Native test logs/screenshots go to ignored `qa/`. Voice model/GPU combinations require manual testing.
+The Python suite uses a temporary loopback server and temporary install directories; it does not need model weights. Both native commands run separate headless sessions, never replacing your live desktop. Search checks support GNOME 46/50; island checks require GNOME 50. It exercises native keyboard input and multi-turn UI behavior with simulated AI events. Native test logs/screenshots go to ignored `qa/`. The Python suite also verifies real subprocess image events, progress parsing, overlap rejection, failure handling, and detached worker completion. Native checks simulate image events and validate the progress bar and preview. Real image/voice model and GPU combinations require testing with the chosen hardware.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md). GitHub Actions runs backend/installer tests, JavaScript syntax checks, and ZIP packaging; native GNOME UI tests run locally.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md). GitHub Actions runs backend/installer tests, JavaScript syntax checks, and both ZIP builds; native GNOME UI tests run locally.
 
 ## License
 

@@ -12,6 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = ROOT / 'extension/backend/bridge.py'
+sys.path.insert(0, str(BRIDGE.parent))
 spec = importlib.util.spec_from_file_location('bridge', BRIDGE)
 bridge = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bridge)

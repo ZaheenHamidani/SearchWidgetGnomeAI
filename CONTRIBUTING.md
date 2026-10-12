@@ -1,6 +1,6 @@
 # Contributing
 
-Use English for code, documentation, and UI text. Keep the extension compatible with the GNOME versions listed in `extension/metadata.json`; add versions only after native testing.
+Use English for code, documentation, and UI text. Keep the extension compatible with the GNOME versions listed in `extension/metadata.json` and, for Island Panel, `island-panel/metadata.json`; add versions only after native testing.
 
 1. Create a branch for a focused change.
 2. Update docs and `config/config.example.json` when configuration changes. Bundled defaults live in `extension/backend/config.json`; the two default files must match.
@@ -15,3 +15,5 @@ The extension runs inside GNOME Shell: clean up actors, timers, processes, and s
 No universal model compatibility is assumed. When reporting a backend issue, include server/version, model ID, non-secret generation settings, Python version, GNOME version, and a minimal reproduction. Redact private prompts and credentials.
 
 Contributions are provided under the repository's MIT license. You retain copyright to your contributions.
+
+Island Panel uses GNOME 50 internals and the public search UUID. Keep it independently installable, preserve native privacy indicators, and verify layout restoration with `python3 tests/run-island-smoke.py`. Public screenshots must exclude personal file results and network names; document any simulated conversation or battery states.

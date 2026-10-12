@@ -168,3 +168,10 @@
 .lai-reply-entry .hint-text { color: #a9adbf; }
 .lai-reply-send { border-radius: 11px; padding: 10px 14px; }
 .lai-text-button:insensitive { color: #777489; background-color: transparent; }
+
+.lai-image-progress { spacing: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background-color: rgba(185, 166, 246, 0.08); }
+.lai-image-progress-label { color: #cbbaf9; font-size: 11px; }
+.lai-image-progress-track { height: 7px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.12); }
+.lai-image-progress-fill { height: 7px; border-radius: 4px; background-color: #bba7f1; }
+.lai-image-preview { margin-top: 10px; margin-bottom: 8px; }
+.lai-image-path { color: #9895aa; font-size: 10px; }

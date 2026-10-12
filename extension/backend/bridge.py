@@ -11,6 +11,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from image_bridge import validate_config as validate_image_config
 
 HERE = Path(__file__).resolve().parent
 
@@ -29,7 +30,7 @@ def load_config(path=None):
     if path.exists():
         supplied = json.loads(path.read_text())
         if not isinstance(supplied, dict) or supplied.keys() - defaults.keys():
-            raise ValueError('Config must contain only ai, voice, and widget sections.')
+            raise ValueError('Config must contain only ai, voice, widget, and image sections.')
         for section, values in supplied.items():
             if not isinstance(values, dict) or values.keys() - defaults[section].keys():
                 raise ValueError(f'Unknown setting or invalid section: {section}')
@@ -41,6 +42,7 @@ def load_config(path=None):
 
 
 def validate(config):
+    validate_image_config(config['image'])
     ai, voice, widget = (config[name] for name in ('ai', 'voice', 'widget'))
     for group, key in [(ai, 'base_url'), (ai, 'model'), (ai, 'api_key_env'), (ai, 'system_prompt'),
                        (voice, 'model'), (voice, 'device'), (voice, 'compute_type'), (voice, 'input_source')]:
