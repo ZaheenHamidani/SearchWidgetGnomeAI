@@ -51,9 +51,9 @@ Hover over Wi-Fi to see nearby networks and select one to connect. Hover over th
 
 Configure a local image runner, then enter a prompt such as `/image a lighthouse at dusk`. You can dismiss search while it runs, then reopen it to check progress or view the saved PNG.
 
-![Local image generation showing sampling progress in standalone search](docs/images/image-progress.png)
+![Local image generation showing sampling progress in the expanded island](docs/images/island-image-progress.png)
 
-The screenshots show GNOME test sessions across releases. The Wi-Fi capture shows the current Rust island with anonymized network names. Other island captures show an earlier layout, and the AI conversation uses a scripted demo reply.
+All use-case screenshots show the current Rust island in an isolated GNOME Shell 50 session. Network names are anonymized. The conversation reply and image generation progress use test data.
 
 [More everyday workflows](docs/USE_CASES.md) · [Screenshot gallery](docs/SCREENSHOTS.md)
 
@@ -256,7 +256,7 @@ AI settings reload with each request. Widget and voice UI settings load when the
 
 ## Optional local image generation
 
-![Image generation progress](docs/images/image-progress.png)
+![Image generation progress](docs/images/island-image-progress.png)
 
 Image generation is disabled by default and does not require a text-model request. Send **Generate a realistic image of a lighthouse**, **Genera una imagen de un faro**, or **/image a lighthouse**. Questions such as “How do I generate an image?” remain text chat.
 

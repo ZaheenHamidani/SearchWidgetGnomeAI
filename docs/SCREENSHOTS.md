@@ -28,7 +28,7 @@ GNOME's calendar and selected-day event area stay together. This isolated sessio
 
 ## System controls
 
-This capture shows the expanded controls surface from the earlier island release. Available toggles depend on hardware and services; this session has no notifications or active media.
+The current island shows battery details and GNOME quick settings. Available toggles depend on hardware and services.
 
 ![System controls](images/island-controls.png)
 
