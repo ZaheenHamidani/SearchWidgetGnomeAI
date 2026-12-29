@@ -26,10 +26,10 @@ class IslandDistributionTests(unittest.TestCase):
             run('install.py', '--island')
             run('install.py', '--island')
             extensions = root/'data/gnome-shell/extensions'
-            island = extensions/'island-panel@zaheen.local'
+            island = extensions/'island-panel@desktop-app-search'
             self.assertTrue((island/'island.wasm').is_file())
             self.assertEqual(json.loads((island/'metadata.json').read_text())['shell-version'], ['50'])
-            self.assertEqual(len(list((root/'data/desktop-app-search/backups/island-panel@zaheen.local').iterdir())), 1)
+            self.assertEqual(len(list((root/'data/desktop-app-search/backups/island-panel@desktop-app-search').iterdir())), 1)
             run('uninstall.py', '--island')
             self.assertFalse(island.exists())
             self.assertTrue((extensions/'desktop-app-search@local/backend/bridge.py').is_file())
@@ -37,7 +37,7 @@ class IslandDistributionTests(unittest.TestCase):
 
     def test_archives_have_matching_uuid_and_runtime_assets(self):
         subprocess.run([sys.executable, str(ROOT/'scripts/package.py')], check=True, capture_output=True)
-        for uuid in ['desktop-app-search@local', 'island-panel@zaheen.local']:
+        for uuid in ['desktop-app-search@local', 'island-panel@desktop-app-search']:
             with zipfile.ZipFile(ROOT/'dist'/f'{uuid}.shell-extension.zip') as archive:
                 self.assertEqual(json.loads(archive.read('metadata.json'))['uuid'], uuid)
                 self.assertIn('LICENSE', archive.namelist())

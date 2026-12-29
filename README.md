@@ -145,10 +145,10 @@ Log out and back in, then enable both:
 
 ```bash
 gnome-extensions enable desktop-app-search@local
-gnome-extensions enable island-panel@zaheen.local
+gnome-extensions enable island-panel@desktop-app-search
 ```
 
-With both extensions enabled, the island replaces the standalone top-bar search button. It opens the same app and file search, conversations, and local AI tools. Existing island installs keep their UUID and the installer backs up the previous version. Disable any separately installed personal search or island extension before enabling the public pair.
+With both extensions enabled, the island replaces the standalone top-bar search button. It opens the same app and file search, conversations, and local AI tools. If you installed an older Island Panel, disable that copy in GNOME Extensions before enabling the new ID. The installer backs up later updates to the new ID.
 
 Hover over the magnifier for search, the Wi-Fi icon for available networks, the centered 24-hour clock for the calendar, or the battery for system controls. Typing in search or opening it by click or keyboard keeps it open when the pointer leaves. The plug and lightning icons show external power and charging. Screen-sharing and microphone indicators remain at the right edge.
 
@@ -157,7 +157,7 @@ The island reserves 32 logical pixels above maximized windows. It runs inside GN
 To return to standalone search:
 
 ```bash
-gnome-extensions disable island-panel@zaheen.local
+gnome-extensions disable island-panel@desktop-app-search
 ```
 
 To remove the companion's files after disabling it:
@@ -345,7 +345,7 @@ Build a distributable extension archive:
 python3 scripts/package.py
 ```
 
-The two ZIPs in `dist/` contain runtime files and the license: `desktop-app-search@local.shell-extension.zip` for search and `island-panel@zaheen.local.shell-extension.zip` for the GNOME 50 island. Install search first if you want it inside the island. Alternatively install that ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it. A ZIP installation uses bundled defaults if no user config exists; copy `config/config.example.json` to the user config path to customize them.
+The two ZIPs in `dist/` contain runtime files and the license: `desktop-app-search@local.shell-extension.zip` for search and `island-panel@desktop-app-search.shell-extension.zip` for the GNOME 50 island. Install search first if you want it inside the island. Alternatively install that ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it. A ZIP installation uses bundled defaults if no user config exists; copy `config/config.example.json` to the user config path to customize them.
 
 To uninstall:
 

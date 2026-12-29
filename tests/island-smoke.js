@@ -37,7 +37,7 @@ export default class QA extends Extension {
         };
         try {
             await wait(2600); Main.overview.hide(); await wait(500);
-            const e = Main.extensionManager.lookup('island-panel@zaheen.local')?.stateObj;
+            const e = Main.extensionManager.lookup('island-panel@desktop-app-search')?.stateObj;
             check(e?._group != null, 'Extension loads in GNOME 50');
             if (GLib.getenv("ISLAND_THEME") === "1")
                 check(Extension.lookupByUUID("user-theme@gnome-shell-extensions.gcampax.github.com") != null, "User Theme extension loaded");

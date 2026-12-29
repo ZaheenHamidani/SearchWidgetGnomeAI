@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='island-panel-qa-') as temp:
         (root / directory).mkdir(mode=0o700)
     extensions = root / 'data/gnome-shell/extensions'
     for directory, uuid in [('extension', 'desktop-app-search@local'),
-                            ('island-panel', 'island-panel@zaheen.local')]:
+                            ('island-panel', 'island-panel@desktop-app-search')]:
         shutil.copytree(source / directory, extensions / uuid)
     driver = extensions / 'island-qa@local'
     driver.mkdir()
@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(prefix='island-panel-qa-') as temp:
         LIBGL_ALWAYS_SOFTWARE='1', ISLAND_QA_OUTPUT=str(out))
     for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'DBUS_SESSION_BUS_ADDRESS', 'DESKTOP_APP_SEARCH_CONFIG'):
         env.pop(key, None)
-    enabled = ['desktop-app-search@local', 'island-panel@zaheen.local', 'island-qa@local']
+    enabled = ['desktop-app-search@local', 'island-panel@desktop-app-search', 'island-qa@local']
     for schema, key, value in [('org.gnome.shell', 'enabled-extensions', str(enabled)),
         ('org.gnome.desktop.search-providers', 'disable-external', 'true'),
         ('org.gnome.desktop.interface', 'accent-color', 'teal'),

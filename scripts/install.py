@@ -25,7 +25,7 @@ def main():
     args = parser.parse_args()
     if os.geteuid() == 0:
         raise SystemExit('Run this installer as your desktop user, without sudo.')
-    uuid = 'island-panel@zaheen.local' if args.island else UUID
+    uuid = 'island-panel@desktop-app-search' if args.island else UUID
     source = ROOT / ('island-panel' if args.island else 'extension')
     data, config = locations()
     target = data / 'gnome-shell/extensions' / uuid

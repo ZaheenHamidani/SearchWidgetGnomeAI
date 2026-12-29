@@ -12,7 +12,7 @@ def main():
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--island', action='store_true', help='Remove the optional Island Panel instead of search')
     args = parser.parse_args()
-    uuid = 'island-panel@zaheen.local' if args.island else UUID
+    uuid = 'island-panel@desktop-app-search' if args.island else UUID
     data, _ = locations()
     target = data / 'gnome-shell/extensions' / uuid
     if target.is_symlink():

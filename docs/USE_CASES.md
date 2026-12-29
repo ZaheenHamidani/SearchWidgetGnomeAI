@@ -1,6 +1,6 @@
 # Everyday workflows
 
-Desktop App Search combines native desktop search and a configurable local assistant. Island Panel adds quick access to calendar and system controls on GNOME 50. Install search alone or follow the [island setup](../README.md#optional-desktop-island-gnome-50).
+Desktop App Search combines native desktop search and a configurable local assistant. Island Panel adds quick access to calendar and system controls on GNOME 50. Install search alone or follow the [island setup](../README.md#desktop-island-gnome-50).
 
 ## Launch an app without leaving your work
 
@@ -40,6 +40,6 @@ Configure an optional local image runner and submit `/image a lighthouse at dusk
 
 ## Keep a minimal desktop or switch back to standalone search
 
-Use the compact island while no popup is open, then expand only the control you need. Disable `island-panel@zaheen.local` to restore the original GNOME panel arrangement and keep Desktop App Search available from its own top-panel icon. Search itself supports GNOME 46 and 50; the island requires GNOME 50.
+Use the compact island while no popup is open, then expand only the control you need. Disable `island-panel@desktop-app-search` to restore the original GNOME panel arrangement and keep Desktop App Search available from its own top-panel icon. Search itself supports GNOME 46 and 50; the island requires GNOME 50.
 
 The assistant provides text responses. GNOME launches selected search results through its normal providers; the model does not execute terminal commands, automate applications, or receive the current screen. Local processing depends on configuring genuinely local inference services. See [privacy and scope](../README.md#privacy-and-scope).

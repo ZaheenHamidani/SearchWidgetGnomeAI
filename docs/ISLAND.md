@@ -11,23 +11,23 @@ python3 scripts/install.py
 python3 scripts/install.py --island
 ```
 
-Log out and back in, then enable `desktop-app-search@local` and `island-panel@zaheen.local` with `gnome-extensions enable UUID`. Enable search first. The installers copy files only; they do not change the running session's enabled-extension list. Use `--dry-run` to inspect destinations without writing anything.
+Log out and back in, then enable `desktop-app-search@local` and `island-panel@desktop-app-search` with `gnome-extensions enable UUID`. Enable search first. The installers copy files only; they do not change the running session's enabled-extension list. Use `--dry-run` to inspect destinations without writing anything.
 
 | Component | Source | User installation | Metadata |
 | --- | --- | --- | --- |
 | Search | `extension/` | `$XDG_DATA_HOME/gnome-shell/extensions/desktop-app-search@local/` | GNOME 46, 50 |
-| Island | `island-panel/` | `$XDG_DATA_HOME/gnome-shell/extensions/island-panel@zaheen.local/` | GNOME 50 |
+| Island | `island-panel/` | `$XDG_DATA_HOME/gnome-shell/extensions/island-panel@desktop-app-search/` | GNOME 50 |
 
-`XDG_DATA_HOME` defaults to `~/.local/share`. Search settings live under `$XDG_CONFIG_HOME/desktop-app-search/config.json`, defaulting to `~/.config/desktop-app-search/config.json`. Installing the island does not create or change these settings. Updates back up the replaced island under `$XDG_DATA_HOME/desktop-app-search/backups/island-panel@zaheen.local/TIMESTAMP/`. Search updates retain their existing backup location.
+`XDG_DATA_HOME` defaults to `~/.local/share`. Search settings live under `$XDG_CONFIG_HOME/desktop-app-search/config.json`, defaulting to `~/.config/desktop-app-search/config.json`. Installing the island does not create or change these settings. Updates back up the replaced island under `$XDG_DATA_HOME/desktop-app-search/backups/island-panel@desktop-app-search/TIMESTAMP/`. Search updates retain their existing backup location.
 
-The companion uses the same UUID as the original personal island. An existing island installation is backed up and replaced. The public search UUID differs from the personal search UUID: disable the personal search copy, install the public search, and configure it using the README's portable examples. The personal backend and tool gateway are not imported.
+GNOME treats the new island ID as a separate extension. If you previously installed Island Panel under its earlier ID, disable that copy in GNOME Extensions before enabling the new one. Your existing Desktop App Search configuration continues to work with the new island.
 
 `python3 scripts/package.py` builds two independent extension ZIPs with metadata at the archive root, runtime assets, and the MIT license. The island archive includes `island.wasm` and the search, plug, and charging icons. Install each desired ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it.
 
 Disable the island before removing its files:
 
 ```bash
-gnome-extensions disable island-panel@zaheen.local
+gnome-extensions disable island-panel@desktop-app-search
 python3 scripts/uninstall.py --island
 ```
 

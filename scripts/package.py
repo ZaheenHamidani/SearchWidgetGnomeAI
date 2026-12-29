@@ -5,7 +5,7 @@ import zipfile
 
 root = Path(__file__).resolve().parents[1]
 for directory, uuid in [('extension', 'desktop-app-search@local'),
-                        ('island-panel', 'island-panel@zaheen.local')]:
+                        ('island-panel', 'island-panel@desktop-app-search')]:
     out = root / 'dist' / f'{uuid}.shell-extension.zip'
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
