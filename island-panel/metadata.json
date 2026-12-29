@@ -1,9 +1,9 @@
 {
   "uuid": "island-panel@zaheen.local",
   "name": "Island Panel",
-  "description": "Expanding desktop island with search, clock, battery, native calendar and system controls.",
+  "description": "Rust-powered desktop island with search, calendar, Wi-Fi and system controls.",
   "shell-version": [
     "50"
   ],
-  "version": 6
+  "version": 13
 }

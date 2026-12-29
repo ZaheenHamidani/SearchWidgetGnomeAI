@@ -1,12 +1,12 @@
 # Desktop App Search
 
-Native GNOME desktop search and local AI conversations, now with an optional expanding desktop island.
+Native GNOME desktop search and local AI conversations, with a Rust-powered desktop island on GNOME 50.
 
 Keep application search, your local assistant, the clock, calendar, battery, and system controls within reach. **Island Panel** brings them into a centered black bezel at the top of the desktop; opening a control expands that same surface around its contents. Desktop App Search also works on its own.
 
 ![Desktop island with application search](docs/images/island-search.png)
 
-[Install](#install-from-source) · [Enable the island](#optional-desktop-island-gnome-50) · [Screenshot gallery](docs/SCREENSHOTS.md) · [Use cases](docs/USE_CASES.md)
+[Install](#install-from-source) · [Enable the island](#desktop-island-gnome-50) · [Screenshot gallery](docs/SCREENSHOTS.md) · [Use cases](#use-cases)
 
 ## Two ways to use it
 
@@ -16,23 +16,51 @@ Keep application search, your local assistant, the clock, calendar, battery, and
 | Entry point | Search icon on the right of the top bar | Search icon in the centered island |
 | Search and local AI | Applications, enabled search providers, conversations | Same features in the expanding surface |
 | Clock and calendar | Existing GNOME layout | Time pill and native calendar with selected-day events |
-| System controls | Existing GNOME layout | Battery gauge, native quick settings, media, and notifications |
+| System controls | Existing GNOME layout | Wi-Fi networks, battery gauge, and native quick settings |
 | Installation | Search extension | Two separately installable extensions |
 
-## Screenshots
+## Use cases
 
-| Calendar and daily events | System controls and notifications |
+### Launch an app while you work
+
+Open search and type an app name such as `Calculator`. Use the arrow keys to choose a result and press Enter. With the relevant GNOME search providers enabled, you can also find files and settings.
+
+![Calculator in the island’s application search results](docs/images/island-search.png)
+
+### Ask your local model and follow up later
+
+With your local model server running, type a question and choose **Local AI** or press Ctrl+Enter. Read the streamed answer, then use the reply field to ask a follow-up. You can dismiss the popup and come back to the conversation and your draft during the same session.
+
+![Local AI conversation with a follow-up draft in the reply field](docs/images/island-conversation.png)
+
+### Check your calendar between tasks
+
+Hover over the clock and select a day to see events from calendars you’ve connected to GNOME.
+
+![Expanded GNOME calendar with the selected day and its events below](docs/images/island-calendar.png)
+
+### Join Wi-Fi or check battery status
+
+Hover over Wi-Fi to see nearby networks and select one to connect. Hover over the battery to see charging details and open GNOME’s system controls.
+
+| Available Wi-Fi networks | Battery and system controls |
 | --- | --- |
-| ![Native calendar in the expanded island](docs/images/island-calendar.png) | ![Native quick settings in the expanded island](docs/images/island-controls.png) |
+| ![Expanded Wi-Fi menu with sample network names](docs/images/island-wifi.png) | ![Expanded GNOME quick settings with battery status](docs/images/island-controls.png) |
 
-![Local AI conversation with a separate reply composer in the island](docs/images/island-conversation.png)
+### Generate an image and check its progress
 
-These are actual GNOME Shell 50 captures from an isolated session running this repository with the stock theme. Conversation text is a deterministic test response, external file-search providers are disabled, and network subtitles use sample labels. Hardware-dependent controls vary by machine. See the [gallery](docs/SCREENSHOTS.md) for the compact island and charging states.
+Configure a local image runner, then enter a prompt such as `/image a lighthouse at dusk`. You can dismiss search while it runs, then reopen it to check progress or view the saved PNG.
+
+![Local image generation showing sampling progress in standalone search](docs/images/image-progress.png)
+
+The screenshots show GNOME test sessions across releases. The Wi-Fi capture shows the current Rust island with anonymized network names. Other island captures show an earlier layout, and the AI conversation uses a scripted demo reply.
+
+[More everyday workflows](docs/USE_CASES.md) · [Screenshot gallery](docs/SCREENSHOTS.md)
 
 ## Features
 
 - Native GNOME Shell interface; no browser or Electron runtime.
-- Optional GNOME 50 island with animated expansion, hover opening, native calendar and controls, and a charging indicator.
+- GNOME 50 Rust island with animated search, live Wi-Fi networks, the native calendar, system controls, and battery status.
 - Desktop search with Up/Down selection, Enter to open, and grouped results.
 - Local AI streaming, Markdown, code blocks, links, tables, and mathematical notation.
 - Session conversation history, separate reply composer, draft preservation, and resume after dismissal.
@@ -104,9 +132,9 @@ You can also enable **Desktop App Search** in the GNOME Extensions application. 
 
 In standalone mode, click the search icon on the right of the GNOME top bar to open the centered widget above your applications. Click outside, click the icon again, or press Escape to dismiss it. Reopening restores the same view, conversation, reading position, and draft. It also closes when entering Overview, locking the screen, or switching workspaces. Avoid enabling two copies simultaneously.
 
-## Optional desktop island (GNOME 50)
+## Desktop island (GNOME 50)
 
-Install Desktop App Search first using the steps above, then install its optional companion **without sudo**:
+On GNOME 50, install the island alongside Desktop App Search to use the centered search control. Run **without sudo**:
 
 ```bash
 python3 scripts/install.py --island --dry-run
@@ -120,13 +148,11 @@ gnome-extensions enable desktop-app-search@local
 gnome-extensions enable island-panel@zaheen.local
 ```
 
-The island reuses this repository's search extension (`desktop-app-search@local`). Disable a separately installed personal copy of Desktop App Search before enabling the public one. The companion retains its existing UUID (`island-panel@zaheen.local`), so installing it replaces an earlier personal Island Panel installation and backs it up. It does not import personal search settings, model paths, themes, or tool gateways.
+With both extensions enabled, the island replaces the standalone top-bar search button. It opens the same app and file search, conversations, and local AI tools. Existing island installs keep their UUID and the installer backs up the previous version. Disable any separately installed personal search or island extension before enabling the public pair.
 
-Hover over search, the clock, or the battery for 150 ms to open it; moving away closes a hover-opened popup after a 350 ms grace period. Typing in search keeps it open until explicitly dismissed. Clicking search or opening it from its focused button with Enter/Space also keeps it open independently of the pointer. Opening the calendar or controls closes search. Results resize inside the surface without hiding the input.
+Hover over the magnifier for search, the Wi-Fi icon for available networks, the centered 24-hour clock for the calendar, or the battery for system controls. Typing in search or opening it by click or keyboard keeps it open when the pointer leaves. The plug and lightning icons show external power and charging. Screen-sharing and microphone indicators remain at the right edge.
 
-The clock shows 12-hour time with AM/PM. Its calendar retains GNOME's selected-day events from accounts you already connected. Media and notifications move to system controls. The battery shows charge level, turns amber at 21–40% and red at 20% or below, and displays a lightning bolt while actively charging. Details include UPower's time estimate when available. Missing batteries show a dash. Native screen-sharing and microphone privacy indicators stay available at the right edge.
-
-The panel becomes transparent and reserves 40 logical pixels above maximized windows. No extra daemon or theme installation is needed. The island changes the top-panel layout, hides its left area and ordinary status indicators, and restores the original widgets and positions when disabled. Other panel-layout extensions may conflict. Without Desktop App Search, its search button opens GNOME Activities.
+The island reserves 32 logical pixels above maximized windows. It runs inside GNOME Shell with the bundled WebAssembly build and uses the stock GNOME widgets and theme.
 
 To return to standalone search:
 
@@ -319,7 +345,7 @@ Build a distributable extension archive:
 python3 scripts/package.py
 ```
 
-The two ZIPs in `dist/` contain runtime files and the license: `desktop-app-search@local.shell-extension.zip` for search and `island-panel@zaheen.local.shell-extension.zip` for the optional GNOME 50 companion. Install search first if you want it inside the island. Alternatively install that ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it. A ZIP installation uses bundled defaults if no user config exists; copy `config/config.example.json` to the user config path to customize them.
+The two ZIPs in `dist/` contain runtime files and the license: `desktop-app-search@local.shell-extension.zip` for search and `island-panel@zaheen.local.shell-extension.zip` for the GNOME 50 island. Install search first if you want it inside the island. Alternatively install that ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it. A ZIP installation uses bundled defaults if no user config exists; copy `config/config.example.json` to the user config path to customize them.
 
 To uninstall:
 

@@ -27,7 +27,7 @@ class IslandDistributionTests(unittest.TestCase):
             run('install.py', '--island')
             extensions = root/'data/gnome-shell/extensions'
             island = extensions/'island-panel@zaheen.local'
-            self.assertTrue((island/'charging-symbolic.svg').is_file())
+            self.assertTrue((island/'island.wasm').is_file())
             self.assertEqual(json.loads((island/'metadata.json').read_text())['shell-version'], ['50'])
             self.assertEqual(len(list((root/'data/desktop-app-search/backups/island-panel@zaheen.local').iterdir())), 1)
             run('uninstall.py', '--island')
@@ -44,6 +44,6 @@ class IslandDistributionTests(unittest.TestCase):
                 self.assertIn('extension.js', archive.namelist())
                 self.assertFalse(any('qa/' in name or '__pycache__' in name for name in archive.namelist()))
                 if uuid.startswith('island'):
-                    self.assertIn('charging-symbolic.svg', archive.namelist())
-                    self.assertIn('desktop-app-search@local', archive.read('extension.js').decode())
-                    self.assertNotIn('desktop-app-search@zaheen.local', archive.read('extension.js').decode())
+                    self.assertIn('island.wasm', archive.namelist())
+                    self.assertIn(b'desktop-app-search@local', archive.read('island.wasm'))
+                    self.assertNotIn(b'desktop-app-search@zaheen.local', archive.read('island.wasm'))

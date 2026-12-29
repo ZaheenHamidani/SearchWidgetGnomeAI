@@ -39,29 +39,52 @@ export default class QA extends Extension {
             await wait(2600); Main.overview.hide(); await wait(500);
             const e = Main.extensionManager.lookup('island-panel@zaheen.local')?.stateObj;
             check(e?._group != null, 'Extension loads in GNOME 50');
+            if (GLib.getenv("ISLAND_THEME") === "1")
+                check(Extension.lookupByUUID("user-theme@gnome-shell-extensions.gcampax.github.com") != null, "User Theme extension loaded");
             report.panelBackground = Main.panel.get_theme_node().get_background_color().to_string();
             check(report.panelBackground === '#00000000', 'Panel is fully transparent');
-            check(/\d+:\d\d (AM|PM)/.test(e._time.text), 'Clock shows time and AM/PM only');
-            check(e._group.get_children().length === 3, 'Three islands in one centered group');
-            report.bezel = {x: e._group.get_transformed_position()[0],
-                y: e._group.get_transformed_position()[1], width: e._group.width,
-                height: e._group.height,
-                background: e._group.get_theme_node().get_background_color().to_string()};
-            check(report.bezel.y === 0 && report.bezel.height === 34 &&
-                report.bezel.background === '#050505ff', 'Shared black bezel raised 6px above the panel lower edge');
+            check(/\d+:\d\d/.test(e._time.text), 'Clock shows 24-hour time only');
+            check(e._group.get_children().length === 4, 'Four controls inside the shared island');
+            const core = e._group;
+            report.bezel = {x: core.get_transformed_position()[0],
+                y: core.get_transformed_position()[1], width: core.width,
+                height: core.height,
+                background: core.get_theme_node().get_background_color().to_string()};
+            check(report.bezel.y === 3 && report.bezel.height === 26 && report.bezel.width === 180 &&
+                report.bezel.background === '#000000ff', '180 × 26 shared black island with 3px inset');
             check(!Main.panel._leftBox.visible && !e._hiddenSearch.container.visible, 'Left edge and original search container have no visible remnants');
             check([...e._mutedIndicators].every(a => !a.visible), 'Ordinary status icons hidden from right edge');
-            report.geometry = [e._search, e._date, e._quick].map(a => ({
+            report.geometry = [e._search, e._date, e._quick, e._networkButton].map(a => ({
                 x: a.get_transformed_position()[0], y: a.get_transformed_position()[1],
                 width: a.width, height: a.height}));
-            check(Math.abs(report.geometry[1].x + report.geometry[1].width / 2 - 640) < 3,
-                'Clock centered on the display');
-            check(report.geometry.every(a => a.height === 24) && report.geometry[0].width === report.geometry[2].width, 'Search and battery hit areas match with 24px heights');
-            check(report.geometry.every(a => Math.abs(a.y + a.height / 2 - 17) < 1), 'Buttons move up with the bezel');
+            check(Math.abs(core.get_transformed_position()[0] + core.width/2 - 640) < 1, 'Shared island centered on monitor');
+            const [lensArea,clockArea,statusArea,networkArea] = report.geometry;
+            check(report.geometry.every(a => a.height === 26 && a.y === report.bezel.y &&
+                a.x >= report.bezel.x && a.x + a.width <= report.bezel.x + report.bezel.width),
+                'All three targets fit inside one black island');
+            check(lensArea.x + lensArea.width + 4 === networkArea.x && networkArea.x + networkArea.width + 4 === clockArea.x &&
+                  clockArea.x + clockArea.width + 4 === statusArea.x, 'Search, clock and status have equal four-pixel gaps');
+            report.clockCenters = {};
+            const verifyClock = state => {
+                const monitor = Main.layoutManager.primaryMonitor;
+                const midpoint = monitor.x + monitor.width / 2;
+                const center = a => a.get_transformed_position()[0] + a.get_transformed_size()[0]/2;
+                report.clockCenters[state] = [midpoint, center(e._date), center(e._time), e._time.width, e._group.width, e._time.x, e._time.translation_x,e._time.get_parent().width];
+                check(center(e._date) === midpoint && center(e._time) === midpoint &&
+                    e._group.width === 180 && e._group.height === 26, 'Clock exactly centered at unchanged size during ' + state);
+            };
+            check(lensArea.width + 4 + networkArea.width === statusArea.width && clockArea.width === 44, 'Controls on either side of clock have identical widths');
+            verifyClock('rest');
+            check(Main.panel.height === 32, 'Panel reserves exactly 32 logical pixels');
+            const lens = e._search.get_first_child().get_first_child();
+            check(lens.mapped && lens.get_theme_node().get_foreground_color().alpha === 255, 'Search glyph is visible before hover');
+            const plugAtRest = e._connectedPlug.visible;
+            const gaugeAtRest = e._gauge.get_transformed_position()[0];
+            check(plugAtRest === !!(e._proxy?.IsPresent && !e._powerClient.get_on_battery() && !e._chargingBolt.visible), 'AC indicator follows power at rest');
             await this.shot('desktop');
             e._percentage = 100; e._gauge.queue_repaint();
             await wait(100);
-            check(e._gauge.width === 30 && e._gauge.height === 20, 'Battery gauge fits its 30px canvas');
+            check(e._gauge.width === 27 && e._gauge.height === 18, 'Battery gauge fits its 27px canvas');
             await this.shot('battery-full');
             e._updateBattery();
             const realProxy = e._proxy;
@@ -75,8 +98,9 @@ export default class QA extends Extension {
                 const boltRight = e._chargingBolt.get_transformed_position()[0] + e._chargingBolt.width;
                 report.chargingGeometry = {boltX: e._chargingBolt.get_transformed_position()[0],
                     boltWidth: e._chargingBolt.width, gaugeX: e._gauge.get_transformed_position()[0]};
+                verifyClock('charging');
                 await this.shot('battery-charging');
-                check(boltRight < e._gauge.get_transformed_position()[0],
+                check(e._gauge.get_transformed_position()[0] - boltRight >= 7,
                     'Lightning sits to the left of the battery body');
                 for (const state of [UPower.DeviceState.DISCHARGING, UPower.DeviceState.FULLY_CHARGED,
                     UPower.DeviceState.PENDING_CHARGE, UPower.DeviceState.UNKNOWN]) {
@@ -88,17 +112,30 @@ export default class QA extends Extension {
                     e._updateBattery(); await wait(100);
                     await this.shot(`battery-level-${level}`);
                 }
+                const powerClient = e._powerClient;
+                try {
+                    e._powerClient = {get_on_battery: () => true};
+                    e._proxy.State = UPower.DeviceState.DISCHARGING;
+                    e._proxy.Percentage = 73;
+                    e._updateBattery(); await wait(100);
+                    verifyClock('battery only');
+                    check(!e._chargingBolt.visible && !e._connectedPlug.visible, 'Unplugged battery has no external power indicators');
+                    await this.shot('on-battery');
+                } finally { e._powerClient = powerClient; }
                 e._proxy.TimeToFull = 0;
                 e._proxy.State = UPower.DeviceState.CHARGING; e._updateBattery();
                 check(!e._batteryDetails.text.includes('About'), 'Unavailable battery estimate is omitted');
                 e._proxy.IsPresent = false;
                 e._proxy.State = UPower.DeviceState.CHARGING; e._updateBattery();
+                await wait(100);
+                verifyClock('no power icon');
+                await this.shot('no-power-icon');
                 check(!e._chargingBolt.visible && !e._batteryDetails.visible, 'Missing battery hides lightning and details');
             } finally {
                 e._proxy = realProxy; e._updateBattery();
             }
             const pointer = global.stage.get_context().get_backend().get_default_seat().create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
-            pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 20);
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), report.geometry[1].x + 22, 16);
             await wait(100);
             check(!e._date.menu.isOpen, 'Passing across clock does not open it immediately');
             await wait(150);
@@ -131,7 +168,7 @@ export default class QA extends Extension {
                     Math.abs(e._expansionShadow.width - e._expansion.width - 96) < 1 &&
                     Math.abs(e._expansionShadow.height - e._expansion.height - 96) < 1,
                     'Expanded shadow has a generous canvas without clipped edges');
-                check(Math.abs(y - 34) < 1 && Math.abs(by) < 1,
+                check(Math.abs(y - 29) < 1 && Math.abs(by - 3) < 1,
                     'Popup joins the bezel without a gap or arrow');
                 check(Math.abs(bx - x) < 1 && Math.abs(e._expansion.width - menu.box.width) < 1 &&
                     Math.abs(by + e._expansion.height - (y + menu.box.height)) < 1,
@@ -158,6 +195,7 @@ export default class QA extends Extension {
             const gaugeBottom = e._gauge.get_transformed_position()[1] + e._gauge.height;
             check(report.bezel.y + report.bezel.height - gaugeBottom >= 4,
                 'Battery body clears the bezel lower edge even during hover');
+            check(plugAtRest === e._connectedPlug.visible && gaugeAtRest === e._gauge.get_transformed_position()[0], 'Hover preserves power indicator and gauge position');
             await this.shot('battery-hover');
             pointer.notify_absolute_motion(GLib.get_monotonic_time(), 400, 250);
             await wait(350);
@@ -172,6 +210,9 @@ export default class QA extends Extension {
             report.hoverSearch = {open: hoverSearch._popupOpen, opacity: hoverSearch._box.opacity};
             check(hoverSearch._popupOpen && hoverSearch._box.opacity === 255,
                 'Hovering search opens the search bar and finishes expansion');
+            const color = lens.get_theme_node().get_foreground_color();
+            check(color.red === 255 && color.green === 255 && color.blue === 255 && lens.icon_size === 16,
+                'Search stays white and uses a 16px magnifier on hover');
             await this.shot('search-hover');
             const [searchX, searchY] = hoverSearch._box.get_transformed_position();
             pointer.notify_absolute_motion(GLib.get_monotonic_time(), searchX + 60, searchY + 35);
@@ -192,37 +233,102 @@ export default class QA extends Extension {
             check(hoverSearch._popupOpen, 'Clearing a typed query does not dismiss search');
             hoverSearch._closePopup(); await wait(300);
 
-            pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 17);
-            await wait(600); merged(e._date.menu);
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), report.geometry[1].x + 22, 16);
+            await wait(850); merged(e._date.menu);
             check(!e._date.menu.actor.contains(e._date._messageList), 'Calendar popup contains no media or notifications');
             check(e._date._calendar.visible, 'Native calendar remains visible');
             check(e._date._displaysSection.visible && e._date._displaysSection.contains(e._date._eventsItem),
                 'Native selected-day events remain below calendar');
             check(!e._date._clocksItem.visible && !e._date._weatherItem.visible,
                 'Calendar omits world clocks and weather');
-            await this.shot('calendar'); e._date.menu.close();
+            await this.shot('calendar');
+            const move = x => pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, 16);
+            report.frames = [];
+            let collapsed = false, offCenter = false;
+            const track = e._expansion.connect('notify::allocation', () => {
+                report.frames.push([e._expansion.x,e._expansion.width,e._expansion.height,e._expansion.visible,e._expandedMenu===hoverSearch?"search":e._expandedMenu===e._date.menu?"calendar":e._expandedMenu?"controls":"none"]);
+                if (e._expansion.width < 300 || !e._expansion.visible) collapsed = true;
+                if (Math.abs(e._expansion.x + e._expansion.width/2 - 640) > 2) offCenter = true;
+            });
+            move(clockArea.x - 2); await wait(500);
+            check(e._date.menu.isOpen, 'Hovering the gap keeps the calendar open');
+            move(lensArea.x + 16); await wait(750);
+            await this.shot('transfer');
+            check(hoverSearch._popupOpen && hoverSearch._box.opacity === 255, 'Calendar switches directly to search');
+            move(statusArea.x - 2); await wait(500);
+            check(hoverSearch._popupOpen, 'Hovering the gap keeps search open');
             pointer.notify_absolute_motion(GLib.get_monotonic_time(), report.geometry[2].x + 12, 17);
-            await wait(600); merged(e._quick.menu);
-            check(e._quick.menu.actor.contains(e._date._messageList), 'Native media and notifications belong to controls popup');
+            await wait(850); merged(e._quick.menu);
+            e._expansion.disconnect(track);
+            verifyClock("section changes");
+            check(!collapsed && !offCenter, 'No collapse or sideways jump between calendar, search and controls');
+            check([e._search,e._date,e._quick,e._networkButton].every((a,i) => a.get_transformed_position().every((v,j) => v === report.geometry[i][j ? 'y' : 'x'])), 'Header stays fixed across sections');
+            check(!e._quick.menu.actor.contains(e._date._messageList), 'Native media and notifications stay outside controls popup');
             await this.shot('controls'); e._quick.menu.close();
+            move(networkArea.x + 13); await wait(800);
+            const wireless=e._quick._network._wirelessToggle;
+            const list = wireless.menu.box;
+            const quick=e._quick.menu;
+            const checkWifi = () => {
+                check(wireless.menu._getTopMenu() === quick, 'Network rows dismiss the island on selection');
+                check(quick.isOpen && e._readyPopup === quick && e._networksOpen && list.mapped && list.opacity === 255,
+                    'Wi-Fi shows the native network list');
+                check(!quick._grid.visible && !e._batteryDetails.visible && quick.box.contains(list), 'Wi-Fi view excludes system controls');
+                check(!wireless.checked || !!wireless._scanTimeoutId, 'GNOME refreshes nearby networks when Wi-Fi is enabled');
+            };
+            checkWifi();
+            report.wireless = {visible:wireless.visible,enabled:wireless.checked,scanning:!!wireless._scanTimeoutId,
+                width:list.width,height:list.height,rows: list.get_children().length};
+            const items = [];
+            const mask = a => {
+                if (a.has_style_class_name?.('nm-network-item')) items.push(a);
+                for(const child of a.get_children?.() ?? []) mask(child);
+            };
+            mask(list);
+            report.wireless.networks = items.filter(a=>a.mapped).length;
+            const originals=items.map(item=>item._label.text);
+            try {
+                items.forEach((item,i)=>{item._label.text='Example network '+(i+1);});
+                await this.shot('wifi');
+            } finally {
+                items.forEach((item,i)=>{item._label.text=originals[i];});
+            }
+            const [wx,wy]=list.get_transformed_position();
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(),wx+60,wy+40);
+            await wait(500); checkWifi();
+            move(statusArea.x+25); await wait(800);
+            check(quick.isOpen && !e._networksOpen && quick._grid.mapped && !wireless._scanTimeoutId &&
+                list.get_parent() === wireless.menu.actor && e._readyPopup === quick, 'Battery directly restores controls and stops scanning');
+            move(networkArea.x+13); await wait(800); checkWifi();
+            verifyClock('network hover');
+            e._quick.menu.close();
             pointer.notify_absolute_motion(GLib.get_monotonic_time(), 400, 250);
             await wait(400);
+            check(wireless.menu._getTopMenu() === wireless.menu && list.get_parent() === wireless.menu.actor && !wireless._scanTimeoutId && quick._grid.visible, 'Closing Wi-Fi restores the native submenu');
             check(!e._expansion.visible && !e._group.has_style_class_name('island-expanded'),
                 'Closing popup restores the compact bezel');
             const w = Extension.lookupByUUID('desktop-app-search@local');
             if (w?._alive) {
                 w._togglePopup(); await wait(100);
-                check(w._box.opacity === 0 && e._readyPopup?.box !== w._box,
+                check(w._box.opacity === 0 && e._readyPopup?._box !== w._box,
                     'Search contents stay hidden during background expansion');
                 await wait(350);
+                report.keyboardReveal = {active:e._expandedMenu===w,box:w._box.get_transformed_position(),width:w._box.width,height:w._box.height,group:e._group.get_transformed_position(),allocated:w._box.has_allocation(),background:e._expansion.has_allocation(),visible:e._expansion.visible,opacity:w._box.opacity, ready:e._readyPopup === w, resizing:e._expansionResizing};
                 check(w._popupOpen, 'Keyboard-opened search remains open with pointer elsewhere');
-                check(w._box.opacity === 255 && e._readyPopup?.box === w._box,
+                check(w._box.opacity === 255 && e._readyPopup?._box === w._box,
                     'Search contents appear after the initial background expansion');
+                for (let n=0; n<3; n++) {
+                    w._closePopup(); await wait(340);
+                    w._togglePopup(); await wait(500);
+                    check(w._popupOpen && w._box.opacity === 255 && e._readyPopup === w &&
+                        Math.abs(w._box.x + w._box.width/2 - 640) < 1,
+                        'Keyboard search centers and reveals on repeat ' + (n+1));
+                }
                 const opacityChanges = [];
                 let clippedFrames = 0;
                 const opacitySignal = w._box.connect('notify::opacity', () => opacityChanges.push(w._box.opacity));
                 const resizeSignal = e._expansion.connect('notify::allocation', () => {
-                    if (e._expansionResizing && e._readyPopup?.box === w._box && w._box.has_clip)
+                    if (e._expansionResizing && e._readyPopup?._box === w._box && w._box.has_clip)
                         clippedFrames++;
                 });
                 try {
@@ -242,11 +348,11 @@ export default class QA extends Extension {
                 check(clippedFrames > 0 && !w._box.has_clip,
                     'New results stay clipped inside the background until resizing finishes');
                 check(w._box.visible && w._matches.length > 0, 'Existing desktop search opens and returns apps');
-                check(e._expandedMenu?.box === w._box && e._expansion.visible,
+                check(e._expandedMenu?._box === w._box && e._expansion.visible,
                     'Search also emerges from the shared bezel');
-                check(w._box.y === 34 && Math.abs(e._expansion.width - w._box.width) < 1,
+                check(w._box.y === 29 && Math.abs(e._expansion.width - w._box.width) < 1,
                     'Search popup joins the bezel and preserves centered width');
-                check(Math.abs(e._expansion.height - (w._box.y + w._box.height)) < 1,
+                check(Math.abs(e._expansion.y + e._expansion.height - (w._box.y + w._box.height)) < 1,
                     'Expanded bezel grows around asynchronous search results');
                 const [entryX] = w._entry.get_transformed_position();
                 check(entryX - w._box.x >= 20 &&
@@ -280,13 +386,30 @@ export default class QA extends Extension {
             check(window && window.meta_window.get_frame_rect().y >= Main.panel.height,
                 'Maximized native window starts below the islands');
             process.force_exit();
+            move(networkArea.x + 13); await wait(800); checkWifi();
             e.disable(); await wait(250);
+            check(wireless.menu._getTopMenu() === wireless.menu && list.get_parent() === wireless.menu.actor && !wireless._scanTimeoutId &&
+                quick._grid.visible && !quick.isOpen, 'Disable during Wi-Fi restores the menu and stops scans');
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), 400,250); await wait(100);
             check(Main.panel.statusArea.dateMenu.container.get_parent() === Main.panel._centerBox,
                 'Disable restores clock position');
             check(Main.panel.statusArea.quickSettings.container.get_parent() === Main.panel._rightBox,
                 'Disable restores system controls position');
             e.enable(); await wait(300);
-            check(e._group.get_children().length === 3, 'Disable and re-enable work');
+            check(e._group.get_children().length === 4, 'Disable and re-enable work');
+            e._date.menu.open(); await wait(100);
+            e.disable(); await wait(400);
+            check(!Main.panel.statusArea.dateMenu.menu.isOpen && !Main.panel.has_style_class_name("island-panel"), "Disable during expansion restores the panel");
+            check(Main.panel.statusArea.dateMenu.menu.actor.contains(Main.panel.statusArea.dateMenu._messageList), "Native message list restored");
+            e.enable(); await wait(350);
+            const last = Extension.lookupByUUID("desktop-app-search@local");
+            last._openPopup(); await wait(600);
+            check(last._popupOpen && last._box.opacity === 255, "Search remains usable after re-enable");
+            if (GLib.getenv('ISLAND_ABRUPT_EXIT') !== '1') {
+                e.disable(); await wait(200);
+                check(last._popupOpen && last._box.opacity === 255, 'Unloading during keyboard search preserves native search');
+                last._closePopup(); await wait(300);
+            }
             report.ok = true;
         } catch (error) {
             report.ok = false; report.error = error.message; report.stack = error.stack;

@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix='island-panel-qa-') as temp:
     (driver / 'metadata.json').write_text(json.dumps({'uuid': driver.name, 'name': 'Island QA',
         'description': 'Isolated verification', 'shell-version': ['50']}))
     env = os.environ.copy()
-    env.update(XDG_DATA_HOME=str(root / 'data'), XDG_CONFIG_HOME=str(root / 'config'),
+    env.update(HOME=str(root), XDG_DATA_HOME=str(root / 'data'), XDG_CONFIG_HOME=str(root / 'config'),
         XDG_CACHE_HOME=str(root / 'cache'), XDG_RUNTIME_DIR=str(root / 'runtime'),
         GSETTINGS_BACKEND='keyfile', GDK_BACKEND='wayland', GNOME_SHELL_SESSION_MODE='user',
         LIBGL_ALWAYS_SOFTWARE='1', ISLAND_QA_OUTPUT=str(out))
@@ -55,5 +55,10 @@ with tempfile.TemporaryDirectory(prefix='island-panel-qa-') as temp:
         print((out / 'shell.log').read_text()[-5000:])
         raise SystemExit(1)
     data = json.loads(report.read_text())
+    errors = [line for line in (out / 'shell.log').read_text().splitlines()
+              if 'Gjs-CRITICAL' in line or 'JS ERROR' in line]
+    if errors:
+        data.update(ok=False, shell_errors=errors)
+        report.write_text(json.dumps(data, indent=2))
     print(json.dumps(data, indent=2))
     raise SystemExit(0 if data.get('ok') else 1)

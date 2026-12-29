@@ -1,225 +1,30 @@
-/* Search palette applies only while merged into Island Panel. */
-.desktop-app-search.island-merged-search {
-    background-color: #050505;
-    border: 1px solid transparent;
-    border-radius: 24px;
-    padding: 6px;
-    color: #efebe0;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.30);
-}
-.desktop-app-search.island-merged-search:focus-within {
-    border-color: -st-accent-color;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.36);
-}
-.desktop-app-search.island-merged-search.is-expanded { border-radius: 24px; }
-.island-merged-search .desktop-search-input-row { spacing: 4px; }
-.island-merged-search .desktop-app-search-entry {
-    background-color: transparent;
-    border: none;
-    border-radius: 22px;
-    padding: 10px 10px;
-    color: #efebe0;
-    font-size: 14px;
-    selection-background-color: -st-accent-color;
-    selected-color: #ffffff;
-    box-shadow: none;
-}
-.island-merged-search .desktop-app-search-entry:focus { background-color: transparent; box-shadow: none; }
-.island-merged-search .desktop-app-search-entry StIcon { color: #b6b6bb; icon-size: 18px; }
-.island-merged-search .desktop-app-search-entry .hint-text { color: #a6a6ab; }
-.island-merged-search .desktop-search-clear,
-.island-merged-search .desktop-search-mic,
-.island-merged-search .desktop-search-new {
-    min-width: 18px;
-    min-height: 18px;
-    padding: 9px;
-    border-radius: 18px;
-    color: #c6c6cb;
-}
-.island-merged-search .desktop-search-clear:hover,
-.island-merged-search .desktop-search-mic:hover,
-.island-merged-search .desktop-search-new:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
-}
-.island-merged-search .desktop-search-clear:focus,
-.island-merged-search .desktop-search-mic:focus,
-.island-merged-search .desktop-search-new:focus {
-    background-color: st-transparentize(-st-accent-color, 0.82);
-    color: #ffffff;
-    box-shadow: inset 0 0 0 1px -st-accent-color;
-}
-.island-merged-search .desktop-search-ask {
-    background-color: -st-accent-color;
-    color: -st-accent-fg-color;
-    border-radius: 19px;
-    padding: 10px 15px;
-    font-size: 12px;
-    font-weight: bold;
-}
-.island-merged-search .desktop-search-ask:hover { background-color: st-lighten(-st-accent-color, 8%); }
-.island-merged-search .desktop-search-ask:focus { box-shadow: inset 0 0 0 2px #efebe0; }
-.island-merged-search .desktop-search-ask:active { background-color: st-darken(-st-accent-color, 8%); }
-.island-merged-search .desktop-search-ask:insensitive { background-color: #1c1c1e; color: #85858b; }
-.island-merged-search .desktop-search-mic:insensitive,
-.island-merged-search .desktop-search-new:insensitive { color: #737379; }
-.island-merged-search .desktop-search-results-header {
-    spacing: 10px;
-    padding: 13px 12px 5px;
-    margin-top: 5px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.island-merged-search .desktop-search-eyebrow { color: #b6b6bb; font-size: 10px; font-weight: bold; }
-.island-merged-search .desktop-search-count { color: #a6a6ab; font-size: 10px; }
-.island-merged-search .desktop-app-search-results { text-align: left; spacing: 6px; padding: 0 2px 3px; }
-.island-merged-search .desktop-search-section { spacing: 3px; }
-.island-merged-search .desktop-search-heading {
-    text-align: left;
-    padding: 10px 10px 5px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #a6a6ab;
-    border-radius: 8px;
-}
-.island-merged-search .desktop-search-heading:hover,
-.island-merged-search .desktop-search-heading:focus { color: #efebe0; background-color: rgba(255, 255, 255, 0.08); }
-.island-merged-search .desktop-app-search-result {
-    text-align: left;
-    padding: 10px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    color: #efebe0;
-}
-.island-merged-search .desktop-app-search-result:hover { background-color: #1c1c1e; }
-.island-merged-search .desktop-app-search-result:selected,
-.island-merged-search .desktop-app-search-result:focus {
-    background-color: st-transparentize(-st-accent-color, 0.82);
-    border-color: st-transparentize(-st-accent-color, 0.82);
-}
-.island-merged-search .desktop-search-result-row { spacing: 12px; }
-.island-merged-search .desktop-search-result-labels { spacing: 3px; }
-.island-merged-search .desktop-search-result-title { font-size: 13px; font-weight: bold; }
-.island-merged-search .desktop-search-description { font-size: 11px; color: #a6a6ab; }
-.island-merged-search .desktop-search-result-arrow { color: transparent; padding: 0 5px; font-size: 14px; }
-.island-merged-search .desktop-app-search-result:selected .desktop-search-result-arrow,
-.island-merged-search .desktop-app-search-result:focus .desktop-search-result-arrow { color: -st-accent-color; }
-.island-merged-search .desktop-search-empty { padding: 20px 12px; spacing: 9px; color: #a6a6ab; font-size: 12px; }
-.island-merged-search .desktop-search-empty-title { color: #efebe0; font-size: 13px; }
-.island-merged-search .desktop-search-empty-action { color: -st-accent-color; padding: 10px 12px; border-radius: 10px; margin-top: 5px; background-color: rgba(255, 255, 255, 0.08); }
-.island-merged-search .desktop-search-empty-action:hover,
-.island-merged-search .desktop-search-empty-action:focus { background-color: st-transparentize(-st-accent-color, 0.82); }
-.island-merged-search .desktop-search-hints {
-    spacing: 12px;
-    padding: 11px 12px 5px;
-    margin-top: 5px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    color: #a6a6ab;
-    font-size: 10px;
-}
-.island-merged-search .desktop-search-ai-status { padding: 10px 12px; color: #b6b6bb; font-size: 11px; }
-.island-merged-search .desktop-search-mic.lai-recording { color: #ffb1b9; background-color: rgba(223,89,107,0.20); }
-.island-merged-search .lai-answer-box { border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 14px 12px 7px; spacing: 12px; }
-.island-merged-search .lai-answer-header { spacing: 8px; }
-.island-merged-search .lai-prompt { color: #a6a6ab; font-size: 12px; }
-.island-merged-search .lai-answer { color: #efebe0; font-size: 13px; }
-.island-merged-search .lai-footer { spacing: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-.island-merged-search .lai-text-button { font-size: 11px; color: -st-accent-color; padding: 8px 10px; border-radius: 9px; }
-.island-merged-search .lai-text-button:hover,
-.island-merged-search .lai-text-button:focus { color: #efebe0; background-color: rgba(255, 255, 255, 0.08); }
-.island-merged-search .lai-markdown { spacing: 12px; padding-right: 8px; }
-.island-merged-search .lai-math { color: #efebe0; font-size: 16px; padding: 10px 8px; }
-.island-merged-search .lai-heading { color: #efebe0; font-size: 16px; padding-top: 4px; }
-.island-merged-search .lai-list { spacing: 9px; }
-.island-merged-search .lai-list-marker { color: -st-accent-color; font-size: 13px; }
-.island-merged-search .lai-quote { color: #b6b6bb; font-size: 13px; border-left: 2px solid -st-accent-color; padding-left: 12px; }
-.island-merged-search .lai-code-box { background-color: rgba(0,0,0,0.24); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 12px; spacing: 7px; }
-.island-merged-search .lai-code-language { color: -st-accent-color; font-size: 10px; }
-.island-merged-search .lai-code { color: #efebe0; font-size: 12px; }
-.island-merged-search .lai-rule { height: 1px; background-color: rgba(255,255,255,0.12); }
-.island-merged-search .lai-table { border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
-.island-merged-search .lai-table-heading { font-size: 12px; color: #efebe0; padding: 8px; background-color: rgba(255, 255, 255, 0.08); }
-.island-merged-search .lai-table-cell { font-size: 12px; color: #efebe0; padding: 8px; }
-.island-merged-search .lai-link { padding: 6px; border-radius: 6px; }
-.island-merged-search .lai-link-label { color: -st-accent-color; font-size: 12px; }
-.island-merged-search .lai-link:hover,
-.island-merged-search .lai-link:focus { background-color: rgba(255, 255, 255, 0.08); }
-.desktop-app-search.island-merged-search StScrollBar { padding: 4px 0; }
-.desktop-app-search.island-merged-search StScrollBar StButton#vhandle { background-color: #46464a; border-radius: 4px; }
-.desktop-app-search.island-merged-search StScrollBar StButton#vhandle:hover { background-color: #68686d; }
-.island-merged-search .lai-conversation { spacing: 20px; padding-right: 8px; }
-.island-merged-search .lai-turn { spacing: 10px; }
-.island-merged-search .lai-user-message {
-    spacing: 6px;
-    padding: 11px 12px;
-    border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.08);
-}
-.island-merged-search .lai-speaker { color: #b6b6bb; font-size: 10px; font-weight: bold; }
-.island-merged-search .lai-prompt { color: #efebe0; font-size: 12px; }
-.island-merged-search .lai-reply-row {
-    spacing: 8px;
-    padding: 5px;
-    border: 1px solid st-transparentize(-st-accent-color, 0.82);
-    border-radius: 16px;
-    background-color: rgba(0, 0, 0, 0.14);
-}
-.island-merged-search .lai-reply-entry {
-    padding: 10px 9px;
-    border-radius: 11px;
-    border: 1px solid transparent;
-    background-color: transparent;
-    color: #efebe0;
-    font-size: 13px;
-    selection-background-color: -st-accent-color;
-    selected-color: #ffffff;
-    box-shadow: none;
-}
-.island-merged-search .lai-reply-entry:focus { border-color: -st-accent-color; background-color: rgba(255, 255, 255, 0.08); box-shadow: none; }
-.island-merged-search .lai-reply-entry .hint-text { color: #a6a6ab; }
-.island-merged-search .lai-reply-send { border-radius: 11px; padding: 10px 14px; }
-.island-merged-search .lai-text-button:insensitive { color: #737379; background-color: transparent; }
-.island-merged-search .lai-image-progress { spacing: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background-color: rgba(255, 255, 255, 0.08); }
-.island-merged-search .lai-image-progress-label { color: -st-accent-color; font-size: 11px; }
-.island-merged-search .lai-image-progress-track { height: 7px; border-radius: 4px; background-color: rgba(255, 255, 255, 0.12); }
-.island-merged-search .lai-image-progress-fill { height: 7px; border-radius: 4px; background-color: -st-accent-color; }
-.island-merged-search .lai-image-preview { margin-top: 10px; margin-bottom: 8px; }
-.island-merged-search .lai-image-path { color: #a6a6ab; font-size: 10px; }
-.island-merged-search .lai-commands { spacing: 8px; }
-.island-merged-search .desktop-app-search-entry { background-color: #1c1c1e; border-radius: 18px; }
-.island-merged-search .desktop-app-search-entry:focus { background-color: #1c1c1e; }
-.island-merged-search .desktop-app-search-entry StIcon { color: #efebe0; }
-.island-merged-search .lai-code-box,
-.island-merged-search .lai-user-message,
-.island-merged-search .lai-reply-row { background-color: #1c1c1e; }
-.island-merged-search .lai-image-progress-track { color: -st-accent-color; }
-
 #panel.island-panel {
-    color: #efebe0;
+    color: #ffffff;
     background-color: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
     border: none !important;
-    height: 40px !important;
+    height: 32px !important;
 }
 #panel .island-group {
-    spacing: 6px;
-    height: 34px;
-    margin-bottom: 6px;
-    background-color: #050505;
-    border-radius: 0 0 18px 18px;
-    padding: 0 12px;
-    box-shadow: 0 6px 14px 2px rgba(0, 0, 0, 0.42);
+    spacing: 4px;
+    height: 26px;
+    margin: 3px 0;
+    padding: 0 6px;
+    background-color: #000;
+    border-radius: 13px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.16);
 }
 #panel .island-button {
     background-color: transparent;
     background-image: none;
-    color: #efebe0;
+    color: #ffffff;
     border: none;
     border-radius: 999px;
     box-shadow: none;
-    height: 24px;
-    min-height: 24px;
-    padding: 0 10px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
     margin: 0;
     font-weight: 500;
     -minimum-hpadding: 0px;
@@ -230,20 +35,21 @@
     background-color: transparent;
     box-shadow: none;
 }
-#panel .island-circle {
-    width: 32px;
-    height: 24px;
-    min-height: 24px;
-    padding: 0;
+#panel .island-circle, #panel .island-network-button { width: 27px; }
+#panel .island-time {
+    font-family: "Liberation Sans";
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
 }
-#panel .island-time { font-size: 13px; }
-#panel .island-battery-button { width: 32px; height: 24px; min-height: 24px; padding: 0; }
-/* Equal search and battery hit areas keep the clock centered. */
-#panel .island-battery { width: 30px; height: 20px; padding: 2px 1px; }
-#panel .island-gauge { width: 30px; height: 20px; }
-#panel .island-charging-bolt { color: #efebe0; width: 8px; height: 12px; }
+#panel .island-battery-button { width: 58px; }
+#panel .island-battery { spacing: 7px; padding: 0; }
+#panel .island-network { icon-size: 15px; color: white; }
+#panel .island-gauge { width: 27px; height: 18px; }
+/* A square icon allocation preserves the SVG aspect ratio at every display scale. */
+#panel .island-charging-bolt { color: #ffffff; icon-size: 14px; width: 14px; height: 14px; min-width: 14px; min-height: 14px; }
 /* Glyph centering is handled in the gauge drawing code. */
-#panel .island-percent { font-size: 9px; font-weight: 600; }
+#panel .island-percent { font-family: "Liberation Sans"; font-size: 10px; font-weight: 700; color: black; }
 #panel .island-original-search { width: 0; min-width: 0; height: 0; padding: 0; margin: 0; opacity: 0; }
 #panel .island-right { padding-right: 12px; }
 #panel .island-privacy-indicators { spacing: 6px; padding: 0 6px; }
@@ -251,10 +57,10 @@
 /* Keep privacy indicators, while ordinary status indicators are represented by the battery. */
 #panel .island-muted-indicator { width: 0; min-width: 0; opacity: 0; }
 .island-calendar, .island-controls {
-    background-color: #050505;
+    background-color: #000000;
     border-radius: 24px;
     border: none;
-    color: #efebe0;
+    color: #ffffff;
 }
 .island-merged-popup .island-calendar,
 .island-merged-popup .island-controls {
@@ -279,8 +85,8 @@
     padding: 12px 20px 16px;
 }
 .island-expansion {
-    background-color: #050505;
-    border-radius: 0 0 24px 24px;
+    background-color: #000000;
+    border-radius: 22px;
     box-shadow: none;
 }
 #panel .island-group.island-expanded {
@@ -288,36 +94,65 @@
     box-shadow: none;
 }
 .island-calendar .datemenu-calendar-column { padding: 0; margin: 0; }
-.island-calendar .calendar { background-color: #050505; }
+.island-calendar .calendar { background-color: #000000; }
 .island-merged-popup .calendar { background-color: transparent; }
 /* Apply matching radii to both halves of native split toggles. */
 .island-controls .quick-toggle,
-.island-controls .quick-toggle-has-menu { border-radius: 14px; }
-.island-controls .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 14px 0 0 14px; }
-.island-controls .quick-toggle-has-menu .quick-toggle:rtl { border-radius: 0 14px 14px 0; }
-.island-controls .quick-toggle-has-menu .quick-toggle:last-child { border-radius: 14px; }
-.island-controls .quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 14px 14px 0; }
-.island-controls .quick-toggle-has-menu .quick-toggle-menu-button:rtl { border-radius: 14px 0 0 14px; }
-.island-controls .quick-toggle-menu-button { background-color: #46464a; }
-.island-controls .quick-toggle-menu-button:checked { background-color: -st-accent-color; }
+.island-controls .quick-toggle-has-menu { border-radius: 19px; }
+.island-controls .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 19px 0 0 19px; }
+.island-controls .quick-toggle-has-menu .quick-toggle:rtl { border-radius: 0 19px 19px 0; }
+.island-controls .quick-toggle-has-menu .quick-toggle:last-child { border-radius: 19px; }
+.island-controls .quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 19px 19px 0; }
+.island-controls .quick-toggle-has-menu .quick-toggle-menu-button:rtl { border-radius: 19px 0 0 19px; }
+.island-controls .quick-toggle-menu-button { background-color: #2c2c2e; }
+.island-controls .quick-toggle-menu-button:checked { background-color: #007aff; }
 .island-controls .quick-settings-grid { spacing-rows: 10px; spacing-columns: 10px; }
-.island-controls .island-messages {
-    width: 340px;
-    min-height: 100px;
-    max-height: 240px;
-    margin: 12px 0 0;
-    padding: 0;
-    border: none;
-}
-.island-controls .message { background-color: #1c1c1e; border-radius: 18px; }
-.island-controls .message-list-placeholder { padding: 12px; }
-
-/* A quiet underline identifies the open control without shifting its content. */
+/* Tint the active glyph without moving the clock. */
 #panel .island-button.island-active {
-    box-shadow: inset 0 -1px 0 0 rgba(239, 235, 224, 0.55);
+    color: white;
 }
 .island-battery-details {
-    color: #cfcbc1;
+    color: #d1d1d6;
     font-size: 12px;
     padding: 6px 12px 12px;
 }
+#panel .island-lens { icon-size: 16px; color: white; }
+#panel .island-button:hover .island-lens, #panel .island-button:focus .island-lens, #panel .island-active .island-lens { color: white; }
+.island-controls .quick-toggle, .island-controls .icon-button { background-color: #2c2c2e; color: white; }
+.island-controls .quick-toggle:hover, .island-controls .icon-button:hover { background-color: #48484a; }
+.island-controls .quick-toggle:checked { background-color: #007aff; color: white; }
+.island-controls .quick-toggle:checked:hover { background-color: #268dff; }
+.island-controls .quick-toggle .quick-toggle-subtitle { color: rgba(255,255,255,0.82); }
+.island-calendar .calendar-today { background-color: #ff453a; color: white; border-radius: 99px; }
+.island-merged-search .desktop-search-input-row { border-radius: 21px; background-color: #1c1c1e; padding: 2px 6px; }
+.island-merged-search .desktop-app-search-entry { color: white; }
+.island-merged-search .desktop-search-mic, .island-merged-search .desktop-search-new { color: #64b5ff; }
+.island-calendar .calendar .calendar-day,
+.island-calendar .calendar .calendar-day-heading,
+.island-calendar .calendar .calendar-month-label,
+.island-calendar .calendar .pager-button { background-color: transparent; box-shadow: none; }
+.island-calendar .calendar .pager-button { color: #64b5ff; }
+.island-calendar .calendar .calendar-day:hover,
+.island-calendar .calendar .pager-button:hover { background-color: #2c2c2e; }
+.island-calendar .calendar .calendar-day:selected { background-color: #007aff; color: white; }
+.island-calendar .calendar .calendar-day.calendar-today { background-color: #ff453a; color: white; }
+.desktop-app-search.island-merged-search:focus-within { box-shadow: none; border: none; background-color: transparent; }
+.island-merged-search .desktop-search-ask { background-color: #007aff; color: white; }
+.island-merged-search .desktop-search-ask:hover { background-color: #268dff; }
+.island-merged-search .desktop-app-search-result:selected,
+.island-merged-search .desktop-app-search-result:focus { background-color: #071e38; border-color: #143d69; }
+.island-merged-search .desktop-app-search-result:selected .desktop-search-result-arrow { color: #64b5ff; }
+
+#panel .island-wifi { width: 19px; height: 18px; }
+.island-merged-popup .island-calendar { padding: 4px 30px 20px; }
+.island-controls .island-networks {
+    background-color: transparent;
+    box-shadow: none;
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 310px;
+}
+.island-controls .island-networks .popup-menu-item { border-radius: 12px; }
+.island-controls .island-networks .popup-menu-item:hover { background-color: #2c2c2e; }
+.island-network-message { padding: 10px 16px; color: #d1d1d6; font-size: 13px; }

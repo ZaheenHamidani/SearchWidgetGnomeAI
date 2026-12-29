@@ -1,6 +1,6 @@
 # Island Panel
 
-Island Panel is an optional GNOME Shell 50 companion to Desktop App Search. It runs inside Shell, sharing GNOME's native widgets rather than starting another panel process.
+Island Panel is the GNOME Shell 50 panel companion to Desktop App Search. It runs inside Shell, sharing GNOME's native widgets rather than starting another panel process.
 
 ## Install, update, and remove
 
@@ -22,7 +22,7 @@ Log out and back in, then enable `desktop-app-search@local` and `island-panel@za
 
 The companion uses the same UUID as the original personal island. An existing island installation is backed up and replaced. The public search UUID differs from the personal search UUID: disable the personal search copy, install the public search, and configure it using the README's portable examples. The personal backend and tool gateway are not imported.
 
-`python3 scripts/package.py` builds two independent extension ZIPs with metadata at the archive root, runtime assets, and the MIT license. The island archive includes `charging-symbolic.svg`. Install each desired ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it.
+`python3 scripts/package.py` builds two independent extension ZIPs with metadata at the archive root, runtime assets, and the MIT license. The island archive includes `island.wasm` and the search, plug, and charging icons. Install each desired ZIP with `gnome-extensions install --force PATH_TO_ZIP`, then log out/back in and enable it.
 
 Disable the island before removing its files:
 
@@ -35,21 +35,20 @@ Search remains installed, along with its configuration, voice environment, model
 
 ## Interaction and appearance
 
-The search button, 12-hour clock, and battery share a 34-pixel black bezel centered against the top edge. A transparent 40-pixel panel reserves space above maximized windows. The bezel expands over 220 ms, then fades in its contents over 100 ms. Search results stay visible and clipped within the surface while its size changes.
-
-Hover opens a popup after 150 ms. Leaving both its button and contents closes a hover-opened popup after 350 ms. Typing makes search stay open until dismissed, including after clearing the query. Clicking or using Enter/Space on the focused search button opens persistent search. Escape or clicking outside dismisses search; opening the calendar or controls closes it as well. Conversations and drafts follow the search extension's existing session behavior.
+The 180 × 26 island combines search and Wi-Fi to the left of the centered 24-hour clock, with power and battery on the right. A transparent 32-pixel panel reserves space above maximized windows.
 
 | Control | Contents |
 | --- | --- |
-| Search | Public Desktop App Search popup, or Activities when search is disabled |
-| Clock | Native GNOME calendar and selected-day events from existing connected accounts |
-| Battery | Native quick settings, battery details, media, and notifications |
+| Search | App and file search and local AI, with Activities as a fallback |
+| Wi-Fi | Nearby networks supplied by GNOME and NetworkManager |
+| Clock | Native calendar and events from connected accounts |
+| Battery | Native quick settings and battery details |
 
-World clocks and weather are hidden in the calendar. The left panel area and ordinary status indicators are hidden. Existing tray extensions can remain at the right; microphone and screen-sharing privacy indicators are preserved. Battery color is white above 40%, amber at 21–40%, and red at 20% or below. Active charging shows a lightning bolt; unavailable batteries show a muted outline and dash. Time-to-full/empty is shown only when UPower supplies it.
+Hover opens a popup. Moving away dismisses hover-opened popups after a short delay. Typing, clicking search, or using Enter or Space on the focused search control keeps it open until dismissed. Wi-Fi scans run while its view is open. The plug indicates external power and the lightning bolt indicates charging.
 
 ## Implementation and limits
 
-`island-panel/extension.js` repositions GNOME's date menu and quick-settings widgets. It connects to `desktop-app-search@local`, merges its popup into the expanded bezel, and temporarily wraps its position method. The companion stylesheet applies the search palette through the `island-merged-search` class; disabling the island returns standalone search to its original styling. The extension records restoration callbacks and disconnects signals/timers on disable.
+The Rust code in `island-panel/src/` implements interaction and layout. The GJS adapter loads it from `island.wasm` and provides access to GNOME Shell widgets. To rebuild the checked-in binary, install Rust and run `rustup target add wasm32-unknown-unknown`, then run `scripts/build-island.sh` from the repository root. The packaged extension runs without a Rust installation.
 
 This integration uses private GNOME Shell widget fields and private methods of the bundled search extension. Treat the two components as a matched source release. GNOME API changes require native tests, not just editing version metadata. Island Panel is not declared compatible with GNOME 46, 47, 48, or 49. Other extensions that relocate the clock, quick settings, or panel can conflict. Multi-monitor and non-default scale configurations need further manual validation.
 

@@ -11,6 +11,6 @@ for directory, uuid in [('extension', 'desktop-app-search@local'),
     with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(root / 'LICENSE', 'LICENSE')
         for path in sorted((root / directory).rglob('*')):
-            if path.is_file() and path.suffix in {'.js', '.css', '.json', '.py', '.svg'} and '__pycache__' not in path.parts:
+            if path.is_file() and path.suffix in {'.js', '.css', '.json', '.py', '.svg', '.wasm'} and '__pycache__' not in path.parts:
                 archive.write(path, path.relative_to(root / directory))
     print(out)

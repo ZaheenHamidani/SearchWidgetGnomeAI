@@ -28,7 +28,7 @@ GNOME's calendar and selected-day event area stay together. This isolated sessio
 
 ## System controls
 
-Native quick settings, media, and notifications occupy the expanded controls surface. Available toggles depend on hardware and services; this session has no notifications or active media.
+This capture shows the expanded controls surface from the earlier island release. Available toggles depend on hardware and services; this session has no notifications or active media.
 
 ![System controls](images/island-controls.png)
 
